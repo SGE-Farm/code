@@ -15,10 +15,26 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-from django.views.generic import TemplateView
+from django.urls import include, path
+
+from . import views
+from usuarios import views as usuarios_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', TemplateView.as_view(template_name="index.html"))
+    path('usuarios/', include('usuarios.urls')),
+    path('page-login.html', usuarios_views.login, name='legacy_page_login'),
+    path('index.html', views.dashboard, name='legacy_index_html'),
+    path('tables-basic.html', views.tables_basic, name='legacy_tables_basic_html'),
+    path('ui-forms.html', views.ui_forms, name='legacy_ui_forms_html'),
+    path('ui-buttons.html', views.ui_buttons, name='legacy_ui_buttons_html'),
+    path('page-blank.html', views.em_desenvolvimento, name='legacy_page_blank_html'),
+    path('page-404.html', views.pagina_404_template, name='legacy_page_404_html'),
+    path('', views.root_redirect, name='root_redirect'),
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('tables-basic/', views.tables_basic, name='tables_basic'),
+    path('ui-forms/', views.ui_forms, name='ui_forms'),
+    path('ui-buttons/', views.ui_buttons, name='ui_buttons'),
+    path('em-desenvolvimento/', views.em_desenvolvimento, name='em_desenvolvimento'),
+    path('page-404/', views.pagina_404_template, name='pagina_404_template'),
 ]

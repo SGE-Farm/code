@@ -1,26 +1,28 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UI Forms - Spark Admin Premium Bootstrap 5 Admin Dashboard Template</title>
+  <title>UI Forms - Farmácia SGE</title>
 
   <!-- SEO Optimization -->
-  <meta name="description" content="UI Forms - Spark Admin Premium Bootstrap 5 Admin Dashboard Template">
-  <meta name="author" content="Spark Admin Team">
+  <meta name="description" content="UI Forms - Farmácia SGE">
+  <meta name="author" content="Farmácia SGE">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="assets/images/favicon.ico">
+  <link rel="icon" type="image/png" href="{% static 'assets/images/favicon.ico' %}">
 
   <!-- Local Third-Party Libraries (100% Offline Compatible) -->
-  <link rel="stylesheet" href="assets/libs/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="assets/libs/bootstrap-icons/bootstrap-icons.css">
-  <link rel="stylesheet" href="assets/libs/apexcharts/apexcharts.css">
-  <link rel="stylesheet" href="assets/libs/flatpickr/flatpickr.min.css">
+  <link rel="stylesheet" href="{% static 'assets/libs/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/libs/bootstrap-icons/bootstrap-icons.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/libs/apexcharts/apexcharts.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/libs/flatpickr/flatpickr.min.css' %}">
 
   <!-- Main Design System & Custom Stylesheet -->
-  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
 </head>
 
 <body>
@@ -31,9 +33,9 @@
          ========================================== -->
   <div class="sidebar-wrapper" id="sidebar">
     <!-- Brand Logo / Identity -->
-    <a href="index.html" class="sidebar-brand">
+    <a href="{% url 'dashboard' %}" class="sidebar-brand">
       <i class="bi bi-asterisk"></i>
-      <span>Spark Admin</span>
+      <span>Farmácia SGE</span>
     </a>
 
     <!-- Navigation Menu -->
@@ -43,7 +45,7 @@
         <div class="sidebar-menu-title">Menu</div>
         <ul class="sidebar-menu-list">
           <li class="sidebar-menu-item">
-            <a href="index.html" class="sidebar-menu-link" id="menu-overview" title="Overview">
+            <a href="{% url 'dashboard' %}" class="sidebar-menu-link" id="menu-overview" title="Overview">
               <i class="bi bi-grid-fill"></i>
               <span>Dashboard</span>
             </a>
@@ -56,19 +58,19 @@
         <div class="sidebar-menu-title">Components</div>
         <ul class="sidebar-menu-list">
           <li class="sidebar-menu-item">
-            <a href="tables-basic.html" class="sidebar-menu-link" id="menu-basictables" title="Basic Tables">
+            <a href="{% url 'tables_basic' %}" class="sidebar-menu-link" id="menu-basictables" title="Basic Tables">
               <i class="bi bi-table"></i>
               <span>Basic Tables</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="ui-forms.html" class="sidebar-menu-link active" id="menu-uiforms" title="Forms and Input">
+            <a href="{% url 'ui_forms' %}" class="sidebar-menu-link active" id="menu-uiforms" title="Forms and Input">
               <i class="bi bi-input-cursor-text"></i>
               <span>Forms & Input</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="ui-buttons.html" class="sidebar-menu-link" id="menu-uibuttons" title="Buttons">
+            <a href="{% url 'ui_buttons' %}" class="sidebar-menu-link" id="menu-uibuttons" title="Buttons">
               <i class="bi bi-menu-button-wide-fill"></i>
               <span>Buttons & Alerts</span>
             </a>
@@ -81,19 +83,19 @@
         <div class="sidebar-menu-title">Pages</div>
         <ul class="sidebar-menu-list">
           <li class="sidebar-menu-item">
-            <a href="page-blank.html" class="sidebar-menu-link" id="menu-blankpage" title="Blank Page">
+            <a href="{% url 'em_desenvolvimento' %}" class="sidebar-menu-link" id="menu-blankpage" title="Blank Page">
               <i class="bi bi-file-earmark"></i>
               <span>Blank Page</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="page-login.html" class="sidebar-menu-link" id="menu-loginpage" title="Login Page">
+            <a href="{% url 'usuarios_login' %}" class="sidebar-menu-link" id="menu-loginpage" title="Login Page">
               <i class="bi bi-box-arrow-in-right"></i>
               <span>Login Screen</span>
             </a>
           </li>
           <li class="sidebar-menu-item">
-            <a href="page-404.html" class="sidebar-menu-link" id="menu-404" title="404 Page">
+            <a href="{% url 'pagina_404_template' %}" class="sidebar-menu-link" id="menu-404" title="404 Page">
               <i class="bi bi-slash-circle"></i>
               <span>Error 404</span>
             </a>
@@ -104,11 +106,11 @@
 
     <!-- Sidebar Profile Card (Dynamic Footer) -->
     <div class="sidebar-profile">
-      <img src="assets/images/avatar.png" alt="Administrator" class="sidebar-profile-img"
+      <img src="{% static 'assets/images/avatar.png' %}" alt="Usuário" class="sidebar-profile-img"
         onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop'">
       <div class="sidebar-profile-info">
-        <div class="sidebar-profile-name">Administrator</div>
-        <div class="sidebar-profile-email">admin@email.com</div>
+        <div class="sidebar-profile-name">{{ request.usuario.nome|default:"Usuário" }}</div>
+        <div class="sidebar-profile-email">{{ request.usuario.email|default:"" }}</div>
       </div>
     </div>
   </div>
@@ -211,18 +213,18 @@
         <div class="dropdown ms-2">
           <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown"
             aria-expanded="false" id="profile-dropdown">
-            <img src="assets/images/avatar.png" alt="Profile Image" class="navbar-profile-img">
-            <span class="navbar-profile-name d-none d-md-inline">Administrator</span>
+            <img src="{% static 'assets/images/avatar.png' %}" alt="Profile Image" class="navbar-profile-img">
+            <span class="navbar-profile-name d-none d-md-inline">{{ request.session.usuario_perfil|default:"Usuário" }}</span>
             <i class="bi bi-chevron-down navbar-profile-caret"></i>
           </button>
           <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
-            <li class="dropdown-header">Welcome !</li>
+            <li class="dropdown-header">{{ request.usuario.nome|default:"Bem-vindo" }}</li>
             <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> My Account</a></li>
             <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Settings</a></li>
             <li>
               <hr class="dropdown-divider">
             </li>
-            <li><a class="dropdown-item text-danger" href="page-login.html"><i class="bi bi-box-arrow-right"></i>
+            <li><a class="dropdown-item text-danger" href="{% url 'usuarios_logout' %}"><i class="bi bi-box-arrow-right"></i>
                 Logout</a></li>
           </ul>
         </div>
@@ -238,7 +240,7 @@
       </div>
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-0">
-          <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-green">Home</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none text-muted-green">Home</a></li>
           <li class="breadcrumb-item text-muted-green">Components</li>
           <li class="breadcrumb-item active text-main" aria-current="page">Forms & Input</li>
         </ol>
@@ -441,11 +443,11 @@
     <footer class="footer-custom">
       <div class="footer-left">
         <span class="footer-logo">
-          <i class="bi bi-asterisk"></i> Spark Admin
+          <i class="bi bi-asterisk"></i> Farmácia SGE
         </span>
         <span class="footer-separator">|</span>
         <span class="footer-copy">&copy; 2026 Made with <i class="bi bi-heart-fill text-danger footer-heart"></i> by<a
-            href="https://sparkadminpro.gumroad.com/" target="_blank">Spark Admin</a>• Distributed by <a
+            href="https://sparkadminpro.gumroad.com/" target="_blank">Farmácia SGE</a>• Distributed by <a
             href="https://www.themewagon.com/" target="_blank">ThemeWagon</a> </span>
       </div>
       <div class="footer-right">
@@ -465,12 +467,12 @@
          ========================================== -->
 
   <!-- Local Third-Party Libraries Script dependencies -->
-  <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/libs/apexcharts/apexcharts.min.js"></script>
-  <script src="assets/libs/flatpickr/flatpickr.min.js"></script>
+  <script src="{% static 'assets/libs/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/libs/apexcharts/apexcharts.min.js' %}"></script>
+  <script src="{% static 'assets/libs/flatpickr/flatpickr.min.js' %}"></script>
 
   <!-- Local dashboard interactions controller -->
-  <script src="assets/js/dashboard.js"></script>
+  <script src="{% static 'assets/js/dashboard.js' %}"></script>
 </body>
 
 </html>
