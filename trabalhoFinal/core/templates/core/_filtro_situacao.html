@@ -1,0 +1,5 @@
+<select name="situacao" class="form-select" aria-label="Situação">
+  {% for valor, rotulo in situacoes %}
+  <option value="{{ valor }}"{% if valor == situacao %} selected{% endif %}>{{ rotulo }}</option>
+  {% endfor %}
+</select>

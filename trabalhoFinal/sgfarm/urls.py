@@ -23,6 +23,13 @@ from usuarios import views as usuarios_views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('usuarios/', include('usuarios.urls')),
+    path('produtos/', include('produtos.urls')),
+    path('categorias/', include('produtos.urls_categorias')),
+    path('estoque/', include('produtos.urls_estoque')),
+    path('fornecedores/', include('fornecedores.urls')),
+    path('clientes/', include('clientes.urls')),
+    path('compras/', include('compras.urls')),
+    path('vendas/', include('vendas.urls')),
     path('page-login.html', usuarios_views.login, name='legacy_page_login'),
     path('index.html', views.dashboard, name='legacy_index_html'),
     path('tables-basic.html', views.tables_basic, name='legacy_tables_basic_html'),

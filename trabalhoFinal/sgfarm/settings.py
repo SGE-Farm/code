@@ -32,6 +32,12 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '0.0.0.0']
 
 INSTALLED_APPS = [
     'usuarios.apps.UsuariosConfig',
+    'core.apps.CoreConfig',
+    'produtos.apps.ProdutosConfig',
+    'fornecedores.apps.FornecedoresConfig',
+    'clientes.apps.ClientesConfig',
+    'compras.apps.ComprasConfig',
+    'vendas.apps.VendasConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -63,6 +69,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.permissoes',
             ],
         },
     },
