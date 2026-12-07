@@ -7,3 +7,4 @@ app_name = "estoque"
 urlpatterns = [
     path("", views.listar, name="listar"),
 ]
+
