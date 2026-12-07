@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block cabecalho %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<div class="card p-4">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "core/_form.html" %}
+    {% if produto %}
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i>
+      Estoque atual: <strong>{{ produto.quantidade_estoque }}</strong>. A quantidade em estoque só pode ser alterada por compras e vendas.
+    </div>
+    {% endif %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <a href="{% if produto %}{% url 'produtos:detalhar' produto.pk %}{% else %}{% url 'produtos:listar' %}{% endif %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
