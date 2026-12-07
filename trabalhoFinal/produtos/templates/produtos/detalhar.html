@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Produto {{ produto.nome }}{% endblock %}
+{% block cabecalho %}Produto: {{ produto.nome }}{% endblock %}
+{% block acoes %}
+<a href="{% url 'produtos:listar' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+{% if permissoes.CADASTRAR %}<a href="{% url 'produtos:editar' produto.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i> Editar</a>{% endif %}
+{% if permissoes.INATIVAR %}
+  {% if produto.status %}
+  <a href="{% url 'produtos:inativar' produto.pk %}" class="btn btn-warning"><i class="bi bi-slash-circle"></i> Inativar</a>
+  {% else %}
+  <a href="{% url 'produtos:reativar' produto.pk %}" class="btn btn-success"><i class="bi bi-arrow-counterclockwise"></i> Reativar</a>
+  {% endif %}
+  <a href="{% url 'produtos:excluir' produto.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Excluir</a>
+{% endif %}
+{% endblock %}
+{% block conteudo %}
+{% if produto.verificarEstoqueMinimo %}
+<div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <div><strong>Estoque baixo:</strong> {{ produto.quantidade_estoque }} unidade{{ produto.quantidade_estoque|pluralize }} em estoque, mínimo de {{ produto.estoque_minimo }}. Este produto precisa de reposição.</div>
+</div>
+{% endif %}
+<div class="card p-4">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Código</dt><dd class="col-sm-9">{{ produto.codigo }}</dd>
+    <dt class="col-sm-3">Nome</dt><dd class="col-sm-9">{{ produto.nome }}</dd>
+    <dt class="col-sm-3">Descrição</dt><dd class="col-sm-9">{{ produto.descricao|linebreaksbr|default:"—" }}</dd>
+    <dt class="col-sm-3">Categoria</dt>
+    <dd class="col-sm-9"><a href="{% url 'categorias:detalhar' produto.categoria.pk %}">{{ produto.categoria.nome }}</a>{% if not produto.categoria.status %} <span class="badge text-bg-secondary">Inativa</span>{% endif %}</dd>
+    <dt class="col-sm-3">Fornecedor</dt>
+    <dd class="col-sm-9"><a href="{% url 'fornecedores:detalhar' produto.fornecedor.pk %}">{{ produto.fornecedor.nome }}</a>{% if not produto.fornecedor.status %} <span class="badge text-bg-secondary">Inativo</span>{% endif %}</dd>
+    <dt class="col-sm-3">Preço de venda</dt><dd class="col-sm-9">{{ produto.preco_venda|moeda }}</dd>
+    <dt class="col-sm-3">Quantidade em estoque</dt><dd class="col-sm-9">{{ produto.quantidade_estoque }} {% include "produtos/_alerta_estoque.html" %}</dd>
+    <dt class="col-sm-3">Estoque mínimo</dt><dd class="col-sm-9">{{ produto.estoque_minimo }}</dd>
+    <dt class="col-sm-3">Situação</dt><dd class="col-sm-9">{% include "core/_status.html" with obj=produto %}</dd>
+  </dl>
+</div>
+{% endblock %}

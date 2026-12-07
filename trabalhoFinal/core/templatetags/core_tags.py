@@ -14,3 +14,12 @@ def documento(valor):
     if len(doc) == 14:
         return f"{doc[:2]}.{doc[2:5]}.{doc[5:8]}/{doc[8:12]}-{doc[12:]}"
     return valor
+
+
+@register.filter
+def moeda(valor):
+    """Formata valores monetários no padrão brasileiro (R$ 1.234,56)."""
+    if valor in (None, ""):
+        return ""
+    texto = f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {texto}"
