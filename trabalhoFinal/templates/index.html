@@ -5,14 +5,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Spark Admin - Premium Bootstrap 5 Admin Dashboard Template</title>
+    <title>Farmácia SGE</title>
 
     <!-- SEO Optimization -->
     <meta
       name="description"
-      content="Spark Admin - Premium Bootstrap 5 Admin Dashboard Template"
+      content="Farmácia SGE"
     />
-    <meta name="author" content="Spark Admin Team" />
+    <meta name="author" content="Farmácia SGE" />
 
     <!-- Favicon -->
     <link
@@ -53,9 +53,9 @@
          ========================================== -->
     <div class="sidebar-wrapper" id="sidebar">
       <!-- Brand Logo / Identity -->
-      <a href="index.html" class="sidebar-brand">
+      <a href="{% url 'dashboard' %}" class="sidebar-brand">
         <i class="bi bi-asterisk"></i>
-        <span>Spark Admin</span>
+        <span>Farmácia SGE</span>
       </a>
 
       <!-- Navigation Menu -->
@@ -66,7 +66,7 @@
           <ul class="sidebar-menu-list">
             <li class="sidebar-menu-item">
               <a
-                href="index.html"
+                href="{% url 'dashboard' %}"
                 class="sidebar-menu-link active"
                 id="menu-overview"
                 title="Overview"
@@ -84,7 +84,7 @@
           <ul class="sidebar-menu-list">
             <li class="sidebar-menu-item">
               <a
-                href="tables-basic.html"
+                href="{% url 'tables_basic' %}"
                 class="sidebar-menu-link"
                 id="menu-basictables"
                 title="Basic Tables"
@@ -95,7 +95,7 @@
             </li>
             <li class="sidebar-menu-item">
               <a
-                href="ui-forms.html"
+                href="{% url 'ui_forms' %}"
                 class="sidebar-menu-link"
                 id="menu-uiforms"
                 title="Forms and Input"
@@ -106,7 +106,7 @@
             </li>
             <li class="sidebar-menu-item">
               <a
-                href="ui-buttons.html"
+                href="{% url 'ui_buttons' %}"
                 class="sidebar-menu-link"
                 id="menu-uibuttons"
                 title="Buttons"
@@ -124,7 +124,7 @@
           <ul class="sidebar-menu-list">
             <li class="sidebar-menu-item">
               <a
-                href="pessoa/"
+                href="{% url 'em_desenvolvimento' %}"
                 class="sidebar-menu-link"
                 id="menu-blankpage"
                 title="Blank Page"
@@ -135,7 +135,7 @@
             </li>
             <li class="sidebar-menu-item">
               <a
-                href="pessoa/login"
+                href="{% url 'usuarios_login' %}"
                 class="sidebar-menu-link"
                 id="menu-loginpage"
                 title="Login Page"
@@ -146,7 +146,7 @@
             </li>
             <li class="sidebar-menu-item">
               <a
-                href="page-404.html"
+                href="{% url 'pagina_404_template' %}"
                 class="sidebar-menu-link"
                 id="menu-404"
                 title="404 Page"
@@ -162,8 +162,8 @@
       <!-- Sidebar Profile Card (Dynamic Footer) -->
       <div class="sidebar-profile">
         <img
-          src="assets/images/avatar.png"
-          alt="Administrator"
+          src="{% static 'assets/images/avatar.png' %}"
+          alt="Usuário"
           class="sidebar-profile-img"
           onerror="
             this.src =
@@ -171,8 +171,8 @@
           "
         />
         <div class="sidebar-profile-info">
-          <div class="sidebar-profile-name">Administrator</div>
-          <div class="sidebar-profile-email">admin@email.com</div>
+          <div class="sidebar-profile-name">{{ request.usuario.nome|default:"Usuário" }}</div>
+          <div class="sidebar-profile-email">{{ request.usuario.email|default:"" }}</div>
         </div>
       </div>
     </div>
@@ -347,12 +347,12 @@
               id="profile-dropdown"
             >
               <img
-                src="assets/images/avatar.png"
+                src="{% static 'assets/images/avatar.png' %}"
                 alt="Profile Image"
                 class="navbar-profile-img"
               />
               <span class="navbar-profile-name d-none d-md-inline"
-                >Administrator</span
+                >{{ request.session.usuario_perfil|default:"Usuário" }}</span
               >
               <i class="bi bi-chevron-down navbar-profile-caret"></i>
             </button>
@@ -360,7 +360,7 @@
               class="dropdown-menu dropdown-menu-end dropdown-menu-profile"
               aria-labelledby="profile-dropdown"
             >
-              <li class="dropdown-header">Welcome !</li>
+              <li class="dropdown-header">{{ request.usuario.nome|default:"Bem-vindo" }}</li>
               <li>
                 <a class="dropdown-item" href="#"
                   ><i class="bi bi-person"></i> My Account</a
@@ -380,7 +380,7 @@
                 <hr class="dropdown-divider" />
               </li>
               <li>
-                <a class="dropdown-item text-danger" href="page-login.html"
+                <a class="dropdown-item text-danger" href="{% url 'usuarios_logout' %}"
                   ><i class="bi bi-box-arrow-right"></i> Logout</a
                 >
               </li>
@@ -951,7 +951,7 @@
       <footer class="footer-custom">
         <div class="footer-left">
           <span class="footer-logo">
-            <i class="bi bi-asterisk"></i> Spark Admin
+            <i class="bi bi-asterisk"></i> Farmácia SGE
           </span>
           <span class="footer-separator">|</span>
           <span class="footer-copy"
@@ -959,7 +959,7 @@
             <i class="bi bi-heart-fill text-danger footer-heart"></i> by<a
               href="https://sparkadminpro.gumroad.com/"
               target="_blank"
-              >Spark Admin</a
+              >Farmácia SGE</a
             >• Distributed by
             <a href="https://www.themewagon.com/" target="_blank">ThemeWagon</a>
           </span>

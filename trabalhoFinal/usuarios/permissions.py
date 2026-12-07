@@ -1,0 +1,28 @@
+from enum import StrEnum
+
+
+class Permissao(StrEnum):
+    GERENCIAR_USUARIOS = "GERENCIAR_USUARIOS"
+    AJUSTAR_ESTOQUE = "AJUSTAR_ESTOQUE"
+    REGISTRAR_COMPRA = "REGISTRAR_COMPRA"
+    CADASTRAR = "CADASTRAR"
+    CONSULTAR = "CONSULTAR"
+
+
+# Para adicionar uma nova permissão, declare no enum Permissao e inclua no
+# conjunto de cada perfil que deve recebê-la.
+# CADASTRAR e CONSULTAR são permissões genéricas; o escopo exato é definido por
+# cada módulo consumidor ao proteger suas próprias operações.
+PERMISSOES_ADMIN = frozenset({
+    Permissao.GERENCIAR_USUARIOS,
+    Permissao.AJUSTAR_ESTOQUE,
+    Permissao.REGISTRAR_COMPRA,
+    Permissao.CADASTRAR,
+    Permissao.CONSULTAR,
+})
+
+PERMISSOES_FUNCIONARIO = frozenset({
+    Permissao.REGISTRAR_COMPRA,
+    Permissao.CADASTRAR,
+    Permissao.CONSULTAR,
+})
