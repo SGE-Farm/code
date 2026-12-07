@@ -30,3 +30,4 @@ def usuario_com_perfil(request):
 def tem_permissao(request, permissao: Permissao) -> bool:
     usuario = usuario_com_perfil(request)
     return usuario is not None and usuario.possuiPermissao(permissao)
+

@@ -54,3 +54,4 @@ class EstoqueTests(TestCase):
         criar_produto(nome="Vitamina", codigo="555")
         self.assertEqual(list(self.client.get(self.url, {"q": "dipi"}).context["page_obj"]), [a])
         self.assertEqual(list(self.client.get(self.url, {"q": "0789"}).context["page_obj"]), [a])
+

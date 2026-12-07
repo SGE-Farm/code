@@ -13,3 +13,4 @@ urlpatterns = [
     path("<int:pk>/reativar/", views.reativar, name="reativar"),
     path("<int:pk>/excluir/", views.excluir, name="excluir"),
 ]
+

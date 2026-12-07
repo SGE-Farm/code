@@ -44,3 +44,4 @@ class Fornecedor(models.Model):
     def listarCompras(self):
         # Depende do model Compra (Pessoa 1). Não utilizar nas telas desta implementação.
         return self.compras.all()
+

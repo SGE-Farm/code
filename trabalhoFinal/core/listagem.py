@@ -33,3 +33,4 @@ def pesquisar(request, queryset, campos):
 
 def paginar(request, queryset):
     return Paginator(queryset, POR_PAGINA).get_page(request.GET.get("page"))
+

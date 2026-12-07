@@ -85,3 +85,4 @@ class NavegacaoTests(TestCase):
         logar(self.client, self.admin)
         resposta = self.client.get(reverse("dashboard"))
         self.assertEqual(resposta.status_code, 200)
+

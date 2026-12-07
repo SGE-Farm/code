@@ -135,3 +135,4 @@ class Produto(models.Model):
             )
 
         self.quantidade_estoque = saldo
+

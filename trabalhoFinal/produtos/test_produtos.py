@@ -217,3 +217,4 @@ class ProdutoCrudTests(TestCase):
         self.client.get(reverse("produtos:inativar", args=[produto.pk]))
         produto.refresh_from_db()
         self.assertTrue(produto.status)
+

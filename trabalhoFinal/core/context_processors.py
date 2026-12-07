@@ -11,3 +11,4 @@ def permissoes(request):
     if getattr(request, "usuario", None) is None:
         return {"permissoes": {}}
     return {"permissoes": {p.name: tem_permissao(request, p) for p in Permissao}}
+

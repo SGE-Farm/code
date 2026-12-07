@@ -72,3 +72,4 @@ def confirmar_acao(request, obj, acao, *, nome, genero, url_detalhe, url_lista):
             "url_cancelar": url_detalhe,
         },
     )
+

@@ -97,3 +97,4 @@ class ModelsTests(TestCase):
         with self.assertRaises(ValidationError) as ctx:
             produto.full_clean()
         self.assertIn("categoria", ctx.exception.message_dict)
+

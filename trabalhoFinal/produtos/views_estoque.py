@@ -31,3 +31,4 @@ def listar(request):
             "total_baixo": total_baixo,
         },
     )
+
