@@ -1,5 +1,28 @@
 # SGFarm
 
+Sistema de gestão de farmácia desenvolvido em Django como trabalho final da disciplina de Linguagem de Programação para Web I (LPW I). O SGFarm controla usuários e permissões, o cadastro de produtos, categorias, fornecedores e clientes, as compras e vendas, e o estoque, com alerta de produtos abaixo do estoque mínimo.
+
+O diagrama de classes está em [docs/diagrama-classes.png](docs/diagrama-classes.png).
+
+## Integrantes
+
+| Integrante | Responsabilidade |
+| --- | --- |
+| Jeovana Miranda Souza | Produtos, categorias, fornecedores e estoque |
+| _a completar_ | Clientes, compras e vendas |
+| _a completar_ | Usuários e permissões |
+
+## Módulos
+
+| Módulo | Endereço | Observação |
+| --- | --- | --- |
+| Produtos | `/produtos/` | Pesquisa por nome ou código e filtros de categoria, fornecedor e situação |
+| Categorias | `/categorias/` | Pesquisa por nome |
+| Fornecedores | `/fornecedores/` | Pesquisa por nome ou CNPJ/CPF |
+| Estoque | `/estoque/` | Quantidade atual e mínima, com destaque dos produtos que precisam de reposição |
+
+Registros não são apagados quando têm vínculos: inative-os. Inativar, reativar e excluir são permitidos somente ao administrador. Depois do cadastro, a quantidade em estoque de um produto só muda por compras e vendas.
+
 ## Ambiente de desenvolvimento
 
 O `uv` gerencia as dependências pelo `trabalhoFinal/pyproject.toml`. O Docker usa as mesmas versões registradas em `trabalhoFinal/uv.lock`.
@@ -50,3 +73,33 @@ docker compose exec web uv run --no-sync python manage.py criar_usuarios_teste
 ```
 
 Para rodar localmente, entre em `trabalhoFinal` e use `uv run --locked --env-file ../.env python manage.py criar_usuarios_teste`. O comando é idempotente: pode ser executado novamente sem duplicar usuários. A tentativa de login do funcionário inativo deve retornar a mensagem genérica **“Credenciais inválidas.”**
+
+## Ambiente virtual com pip (sem Docker para o Django)
+
+Use esta opção se preferir não usar o `uv`. É necessário o Python 3.14 e o PostgreSQL do Compose. Na raiz do repositório, com o `.env` preenchido:
+
+```bash
+docker compose up -d --wait db
+cd trabalhoFinal
+python3.14 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+set -a; . ../.env; set +a          # carrega as variáveis do .env no terminal
+python manage.py migrate
+python manage.py criar_usuarios_teste
+python manage.py runserver
+```
+
+Acesse [http://localhost:8000](http://localhost:8000) e entre com um dos usuários de teste. O `requirements.txt` é gerado a partir do `uv.lock` com `uv export --locked --format requirements-txt --no-hashes --no-dev --no-emit-project -o requirements.txt`; atualize-o sempre que mudar as dependências.
+
+## Testes
+
+Com o ambiente ativo, dentro de `trabalhoFinal`:
+
+```bash
+python manage.py test
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
+
+Com Docker: `docker compose exec web uv run --no-sync python manage.py test`.
