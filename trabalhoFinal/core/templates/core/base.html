@@ -1,0 +1,93 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block titulo %}{% endblock %} | Farmácia SGE</title>
+    <link rel="icon" type="image/png" href="{% static 'assets/images/favicon.ico' %}" />
+    <link rel="stylesheet" href="{% static 'assets/libs/bootstrap/css/bootstrap.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'assets/libs/bootstrap-icons/bootstrap-icons.css' %}" />
+    <link rel="stylesheet" href="{% static 'assets/css/main.css' %}" />
+  </head>
+  <body>
+    <div class="sidebar-wrapper" id="sidebar">
+      <a href="{% url 'dashboard' %}" class="sidebar-brand">
+        <i class="bi bi-asterisk"></i>
+        <span>Farmácia SGE</span>
+      </a>
+      <div class="flex-grow-1 overflow-y-auto">
+        <div class="sidebar-menu-section">
+          <div class="sidebar-menu-title">Menu</div>
+          <ul class="sidebar-menu-list">
+            <li class="sidebar-menu-item">
+              <a href="{% url 'dashboard' %}" class="sidebar-menu-link" title="Dashboard">
+                <i class="bi bi-grid-fill"></i><span>Dashboard</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        {% include "core/_menu.html" %}
+      </div>
+      <div class="sidebar-profile">
+        <img src="{% static 'assets/images/avatar.png' %}" alt="Usuário" class="sidebar-profile-img" />
+        <div class="sidebar-profile-info">
+          <div class="sidebar-profile-name">{{ request.usuario.nome|default:"Usuário" }}</div>
+          <div class="sidebar-profile-email">{{ request.usuario.email|default:"" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-wrapper">
+      <header class="navbar-custom">
+        <div class="navbar-left">
+          <button class="btn-desktop-toggle d-none d-xl-flex align-items-center justify-content-center me-3"
+            id="desktop-sidebar-toggle" aria-label="Recolher menu">
+            <i class="bi bi-chevron-bar-left"></i>
+          </button>
+          <button class="sidebar-toggle-btn me-2" id="sidebar-toggle" aria-label="Abrir menu">
+            <i class="bi bi-list"></i>
+          </button>
+        </div>
+        <div class="navbar-actions">
+          <div class="dropdown ms-2">
+            <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown"
+              aria-expanded="false" id="profile-dropdown">
+              <img src="{% static 'assets/images/avatar.png' %}" alt="Perfil" class="navbar-profile-img" />
+              <span class="navbar-profile-name d-none d-md-inline">{{ request.session.usuario_perfil|default:"Usuário" }}</span>
+              <i class="bi bi-chevron-down navbar-profile-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
+              <li class="dropdown-header">{{ request.usuario.nome|default:"Bem-vindo" }}</li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item text-danger" href="{% url 'usuarios_logout' %}">
+                  <i class="bi bi-box-arrow-right"></i> Sair
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">{% block cabecalho %}{% endblock %}</h1>
+          {% block subtitulo %}{% endblock %}
+        </div>
+        <div class="d-flex gap-2 flex-wrap">{% block acoes %}{% endblock %}</div>
+      </div>
+
+      {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+      </div>
+      {% endfor %}
+
+      {% block conteudo %}{% endblock %}
+    </div>
+
+    <script src="{% static 'assets/libs/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'assets/js/dashboard.js' %}"></script>
+  </body>
+</html>
