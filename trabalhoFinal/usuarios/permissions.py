@@ -7,6 +7,7 @@ class Permissao(StrEnum):
     REGISTRAR_COMPRA = "REGISTRAR_COMPRA"
     CADASTRAR = "CADASTRAR"
     CONSULTAR = "CONSULTAR"
+    INATIVAR = "INATIVAR"
 
 
 # Para adicionar uma nova permissão, declare no enum Permissao e inclua no
@@ -19,6 +20,7 @@ PERMISSOES_ADMIN = frozenset({
     Permissao.REGISTRAR_COMPRA,
     Permissao.CADASTRAR,
     Permissao.CONSULTAR,
+    Permissao.INATIVAR,
 })
 
 PERMISSOES_FUNCIONARIO = frozenset({
