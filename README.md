@@ -103,3 +103,4 @@ python manage.py makemigrations --check --dry-run
 ```
 
 Com Docker: `docker compose exec web uv run --no-sync python manage.py test`.
+
