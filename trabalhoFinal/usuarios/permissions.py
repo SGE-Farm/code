@@ -28,3 +28,4 @@ PERMISSOES_FUNCIONARIO = frozenset({
     Permissao.CADASTRAR,
     Permissao.CONSULTAR,
 })
+

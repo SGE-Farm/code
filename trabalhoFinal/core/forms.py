@@ -16,3 +16,4 @@ class FormBase(forms.ModelForm):
             else:
                 css = "form-control"
             widget.attrs["class"] = f"{widget.attrs.get('class', '')} {css}".strip()
+

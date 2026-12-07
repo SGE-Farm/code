@@ -20,3 +20,4 @@ def exige_permissao(permissao):
         return usuario_login_required(_wrapped)
 
     return decorator
+

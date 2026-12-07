@@ -22,3 +22,4 @@ def logar(client, usuario):
         reverse("usuarios_login"), {"email": usuario.email, "senha": SENHA}
     )
     assert resposta.status_code == 302, "Falha ao autenticar usuário de teste."
+

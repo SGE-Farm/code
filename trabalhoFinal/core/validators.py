@@ -36,3 +36,4 @@ def validar_cpf_cnpj(valor):
         "Informe um CPF (11 dígitos) ou CNPJ (14 caracteres) válido.",
         code="documento_invalido",
     )
+
