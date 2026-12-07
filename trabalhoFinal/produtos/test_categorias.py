@@ -133,3 +133,4 @@ class CategoriaCrudTests(TestCase):
         )
         self.assertContains(resposta, "Inative o registro")
         self.assertTrue(Categoria.objects.filter(pk=produto.categoria.pk).exists())
+
