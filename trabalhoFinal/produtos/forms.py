@@ -63,3 +63,4 @@ class ProdutoEdicaoForm(ProdutoForm):
 
     class Meta(ProdutoForm.Meta):
         fields = [f for f in ProdutoForm.Meta.fields if f != "quantidade_estoque"]
+

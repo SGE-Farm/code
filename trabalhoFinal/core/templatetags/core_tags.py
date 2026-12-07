@@ -23,3 +23,4 @@ def moeda(valor):
         return ""
     texto = f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
     return f"R$ {texto}"
+
