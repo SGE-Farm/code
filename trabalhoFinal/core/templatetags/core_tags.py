@@ -1,0 +1,25 @@
+from django import template
+
+from core.validators import normalizar_documento
+
+register = template.Library()
+
+
+@register.filter
+def documento(valor):
+    """Formata CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00) para exibição."""
+    doc = normalizar_documento(valor)
+    if len(doc) == 11:
+        return f"{doc[:3]}.{doc[3:6]}.{doc[6:9]}-{doc[9:]}"
+    if len(doc) == 14:
+        return f"{doc[:2]}.{doc[2:5]}.{doc[5:8]}/{doc[8:12]}-{doc[12:]}"
+    return valor
+
+
+@register.filter
+def moeda(valor):
+    """Formata valores monetários no padrão brasileiro (R$ 1.234,56)."""
+    if valor in (None, ""):
+        return ""
+    texto = f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {texto}"

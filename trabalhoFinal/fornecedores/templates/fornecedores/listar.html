@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Fornecedores{% endblock %}
+{% block cabecalho %}Fornecedores{% endblock %}
+{% block acoes %}
+{% if permissoes.CADASTRAR %}<a href="{% url 'fornecedores:cadastrar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo fornecedor</a>{% endif %}
+{% endblock %}
+{% block conteudo %}
+<div class="card p-3 mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-6">
+      <label class="form-label" for="q">Pesquisar</label>
+      <input type="search" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Nome ou CNPJ/CPF">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Situação</label>
+      {% include "core/_filtro_situacao.html" %}
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Filtrar</button>
+      <a href="{% url 'fornecedores:listar' %}" class="btn btn-outline-secondary">Limpar</a>
+    </div>
+  </form>
+</div>
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Nome</th><th>CNPJ/CPF</th><th>Telefone</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+      <tbody>
+        {% for obj in page_obj %}
+        <tr>
+          <td><a href="{% url 'fornecedores:detalhar' obj.pk %}">{{ obj.nome }}</a></td>
+          <td>{{ obj.cnpj_cpf|documento }}</td>
+          <td>{{ obj.telefone }}</td>
+          <td>{% include "core/_status.html" %}</td>
+          <td class="text-end">
+            <a href="{% url 'fornecedores:detalhar' obj.pk %}" class="btn btn-sm btn-outline-secondary" title="Detalhar"><i class="bi bi-eye"></i></a>
+            {% if permissoes.CADASTRAR %}<a href="{% url 'fornecedores:editar' obj.pk %}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Nenhum fornecedor encontrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/paginacao.html" %}
+</div>
+{% endblock %}
