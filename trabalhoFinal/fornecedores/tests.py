@@ -132,3 +132,4 @@ class FornecedorCrudTests(TestCase):
         )
         self.assertContains(resposta, "Inative o registro")
         self.assertTrue(Fornecedor.objects.filter(pk=produto.fornecedor.pk).exists())
+

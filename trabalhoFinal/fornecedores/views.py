@@ -120,3 +120,4 @@ def reativar(request, pk):
 @exige_permissao(Permissao.INATIVAR)
 def excluir(request, pk):
     return _acao(request, pk, "excluir")
+

@@ -20,3 +20,4 @@ class FornecedorForm(FormBase):
 
     def clean_cnpj_cpf(self):
         return normalizar_documento(self.cleaned_data["cnpj_cpf"])
+
