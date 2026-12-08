@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Vendas{% endblock %}
+{% block cabecalho %}Vendas{% endblock %}
+{% block acoes %}
+{% if permissoes.CADASTRAR %}<a href="{% url 'vendas:registrar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova venda</a>{% endif %}
+{% endblock %}
+{% block conteudo %}
+{% url 'vendas:listar' as url_limpar %}
+{% include "compras/_filtro.html" %}
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Usuário</th><th class="text-end">Total</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+      <tbody>
+        {% for obj in page_obj %}
+        <tr>
+          <td><a href="{% url 'vendas:detalhar' obj.pk %}">#{{ obj.pk }}</a></td>
+          <td>{{ obj.data|date:"d/m/Y" }}</td>
+          <td>{{ obj.cliente.nome }}</td>
+          <td>{{ obj.usuario.nome }}</td>
+          <td class="text-end text-nowrap">{{ obj.calcularTotal|moeda }}</td>
+          <td>{% include "compras/_situacao.html" %}</td>
+          <td class="text-end">
+            <a href="{% url 'vendas:detalhar' obj.pk %}" class="btn btn-sm btn-outline-secondary" title="Detalhar"><i class="bi bi-eye"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma venda encontrada.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/paginacao.html" %}
+</div>
+{% endblock %}

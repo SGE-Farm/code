@@ -25,4 +25,25 @@
     <dt class="col-sm-3">Situação</dt><dd class="col-sm-9">{% include "core/_status.html" with obj=cliente %}</dd>
   </dl>
 </div>
+<div class="card p-3">
+  <h5 class="mb-3">Vendas deste cliente ({{ vendas|length }})</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Nº</th><th>Data</th><th>Usuário</th><th class="text-end">Total</th><th>Situação</th></tr></thead>
+      <tbody>
+        {% for obj in vendas %}
+        <tr>
+          <td><a href="{% url 'vendas:detalhar' obj.pk %}">#{{ obj.pk }}</a></td>
+          <td>{{ obj.data|date:"d/m/Y" }}</td>
+          <td>{{ obj.usuario.nome }}</td>
+          <td class="text-end text-nowrap">{{ obj.calcularTotal|moeda }}</td>
+          <td>{% include "compras/_situacao.html" %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma venda registrada.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}
