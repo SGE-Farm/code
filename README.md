@@ -22,7 +22,7 @@ O diagrama de classes está em [docs/diagrama-classes.png](docs/diagrama-classes
 | Estoque | `/estoque/` | Quantidade atual e mínima, com destaque dos produtos que precisam de reposição |
 | Caixa | `/caixa/` | Gastos com fornecedores, faturamento, lucro bruto e saldo, somente para o administrador |
 
-Registros não são apagados quando têm vínculos: inative-os. Inativar, reativar e excluir são permitidos somente ao administrador. Depois do cadastro, a quantidade em estoque de um produto só muda por compras e vendas.
+Registros não são apagados quando têm vínculos: inative-os. Inativar, reativar e excluir são permitidos somente ao administrador. O módulo de compras (registrar, consultar e cancelar compras de fornecedores) também é exclusivo do administrador: o funcionário atende no balcão, com cadastros e vendas. Depois do cadastro, a quantidade em estoque de um produto só muda por compras e vendas.
 
 ## Ambiente de desenvolvimento
 
@@ -74,6 +74,31 @@ docker compose exec web uv run --no-sync python manage.py criar_usuarios_teste
 ```
 
 Para rodar localmente, entre em `trabalhoFinal` e use `uv run --locked --env-file ../.env python manage.py criar_usuarios_teste`. O comando é idempotente: pode ser executado novamente sem duplicar usuários. A tentativa de login do funcionário inativo deve retornar a mensagem genérica **“Credenciais inválidas.”**
+
+## Povoamento do banco (demonstração)
+
+O comando `povoar` cria usuários, categorias, fornecedores, produtos, clientes e cerca de seis meses de compras e vendas, registradas pelos próprios métodos de negócio. Assim, estoque, custo médio e caixa ficam consistentes. Ele só roda com `DEBUG=True` e recusa um banco que já tenha produtos ou vendas, a menos que se use `--limpar`, que apaga cadastros e movimentações antes de povoar (os usuários são mantidos e atualizados).
+
+```bash
+docker compose exec web uv run --no-sync python manage.py povoar            # banco vazio
+docker compose exec web uv run --no-sync python manage.py povoar --limpar   # recria os dados
+```
+
+Opções: `--dias` (padrão 180), `--clientes` (padrão 80), `--usuarios` (padrão 7), `--produtos` (padrão 63; acima disso são criadas versões genéricas e similares), `--fornecedores` (padrão 12) e `--semente` (padrão 2026, para repetir os mesmos dados). Exemplo: `povoar --usuarios 50 --produtos 75 --fornecedores 20 --clientes 150`.
+
+| Perfil | Email | Senha |
+| --- | --- | --- |
+| Admin | `daniel@gmail.com`, `mariana@gmail.com` | `admin` |
+| Funcionário | `carlos@gmail.com`, `juliana@gmail.com`, `rafael@gmail.com`, `beatriz@gmail.com` | `admin` |
+| Funcionário inativo | `lucas@gmail.com` | `admin` |
+
+## Vendas no balcão e desconto de cliente cadastrado
+
+A venda é feita no balcão ao consumidor final: o cliente é opcional. Quando a venda é para um cliente cadastrado, ela recebe o desconto definido em `vendas.models.DESCONTO_CLIENTE_CADASTRADO` (5%). O percentual é gravado na venda, para preservar o histórico, e o desconto e o total continuam sempre calculados. As vendas anteriores a esta regra ficam com 0% de desconto.
+
+## Cadastro rápido nas telas de compra, venda e produto
+
+Os campos de fornecedor, cliente, produto e categoria oferecem a opção **“+ Cadastrar novo…”**. Ela abre a tela de cadastro e, ao salvar, volta para a tela de origem com o que já tinha sido preenchido e com o novo registro selecionado (`core/cadastro_rapido.py` e `core/static/core/js/cadastro_rapido.js`).
 
 ## Integração do caixa com compras e vendas
 
