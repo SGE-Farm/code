@@ -87,7 +87,7 @@ def cancelar(request, pk):
                 "compradas serão retiradas do estoque. Esta operação não pode ser desfeita."
             ),
             "botao": "Cancelar compra",
-            "botao_classe": "btn-danger",
+            "botao_classe": "btn-custom-danger",
             "url_cancelar": url_detalhe,
         },
     )

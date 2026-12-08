@@ -1,0 +1,42 @@
+{% load core_tags %}
+{% comment %}
+Detalhe de compra ou venda. Espera `mov`, `rotulo_pessoa`, `pessoa`,
+`url_pessoa` (rota do detalhe) e `documento_pessoa`.
+{% endcomment %}
+<div class="row g-4">
+  <div class="col-xl-4 col-lg-5">
+    <div class="card mb-0">
+      <div class="card-header"><h2 class="card-title">Dados</h2></div>
+      <dl class="lista-detalhes mb-0">
+        <dt>{{ rotulo_pessoa }}</dt>
+        <dd><a href="{% url url_pessoa pessoa.pk %}">{{ pessoa.nome }}</a><br><small class="text-muted-green">{{ documento_pessoa|documento }}</small></dd>
+        <dt>Registrada por</dt><dd>{{ mov.usuario.nome }}</dd>
+        <dt>Data</dt><dd>{{ mov.data|date:"d/m/Y" }}</dd>
+        <dt>Total</dt><dd class="stat-value-amount">{{ mov.calcularTotal|moeda }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-xl-8 col-lg-7">
+    <div class="table-card-custom mb-0">
+      <div class="table-card-titulo"><h2 class="card-title">Itens ({{ mov.itens.all|length }})</h2></div>
+      <div class="table-responsive mt-3">
+        <table class="table-custom">
+          <thead><tr><th>Produto</th><th class="text-end">Quantidade</th><th class="text-end">Valor unitário</th><th class="text-end">Subtotal</th></tr></thead>
+          <tbody>
+            {% for item in mov.itens.all %}
+            <tr>
+              <td><div class="table-product-name"><a href="{% url 'produtos:detalhar' item.produto.pk %}">{{ item.produto.nome }}</a></div><div class="table-user-sub">{{ item.produto.codigo }}</div></td>
+              <td class="text-end">{{ item.quantidade }}</td>
+              <td class="text-end">{{ item.valor_unitario|moeda }}</td>
+              <td class="text-end table-amount">{{ item.subtotal|moeda }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th colspan="3" class="text-end">Total</th><th class="text-end table-amount">{{ mov.calcularTotal|moeda }}</th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

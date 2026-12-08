@@ -2,7 +2,7 @@ from django import forms
 
 
 class FormBase(forms.ModelForm):
-    """ModelForm com classes do Bootstrap e mensagens de obrigatoriedade em português."""
+    """ModelForm com as classes de formulário do template e mensagens em português."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -10,10 +10,10 @@ class FormBase(forms.ModelForm):
             campo.error_messages["required"] = "Este campo é obrigatório."
             widget = campo.widget
             if isinstance(widget, forms.CheckboxInput):
-                css = "form-check-input"
+                css = "form-check-input-custom"
             elif isinstance(widget, forms.Select):
-                css = "form-select"
+                css = "form-select-custom"
             else:
-                css = "form-control"
+                css = "form-control-custom"
             widget.attrs["class"] = f"{widget.attrs.get('class', '')} {css}".strip()
 

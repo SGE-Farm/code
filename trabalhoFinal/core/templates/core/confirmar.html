@@ -2,13 +2,15 @@
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block cabecalho %}{{ titulo }}{% endblock %}
 {% block conteudo %}
-<div class="card p-4">
-  <p class="mb-4">{{ mensagem }}</p>
-  <form method="post" class="d-flex gap-2">
+<div class="card">
+  <div class="alert-custom alert-custom-warning mb-4" role="alert">
+    <i class="bi bi-exclamation-triangle-fill alert-custom-icon"></i>
+    <div class="alert-custom-content">{{ mensagem }}</div>
+  </div>
+  <form method="post" class="d-flex gap-2 flex-wrap">
     {% csrf_token %}
-    <button type="submit" class="btn {{ botao_classe }}">{{ botao }}</button>
-    <a href="{{ url_cancelar }}" class="btn btn-outline-secondary">Cancelar</a>
+    <button type="submit" class="btn-custom {{ botao_classe }}">{{ botao }}</button>
+    <a href="{{ url_cancelar }}" class="btn-custom btn-custom-light">Voltar</a>
   </form>
 </div>
 {% endblock %}
-

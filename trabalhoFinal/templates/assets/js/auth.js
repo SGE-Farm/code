@@ -33,13 +33,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     icon.classList.remove('bi-eye');
                     icon.classList.add('bi-eye-slash');
                 }
-                this.setAttribute('aria-label', 'Hide password');
+                this.setAttribute('aria-label', 'Ocultar senha');
             } else {
                 if (icon) {
                     icon.classList.remove('bi-eye-slash');
                     icon.classList.add('bi-eye');
                 }
-                this.setAttribute('aria-label', 'Show password');
+                this.setAttribute('aria-label', 'Mostrar senha');
             }
         });
     }

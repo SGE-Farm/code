@@ -1,43 +1,27 @@
 {% extends "core/base.html" %}
 {% block titulo %}Categorias{% endblock %}
 {% block cabecalho %}Categorias{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Agrupamento dos produtos por tipo.</p>{% endblock %}
 {% block acoes %}
-{% if permissoes.CADASTRAR %}<a href="{% url 'categorias:cadastrar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova categoria</a>{% endif %}
+{% if permissoes.CADASTRAR %}<a href="{% url 'categorias:cadastrar' %}" class="btn-custom btn-custom-primary"><i class="bi bi-plus-lg"></i> Nova categoria</a>{% endif %}
 {% endblock %}
 {% block conteudo %}
-<div class="card p-3 mb-3">
-  <form method="get" class="row g-2 align-items-end">
-    <div class="col-md-6">
-      <label class="form-label" for="q">Pesquisar</label>
-      <input type="search" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Nome da categoria">
-    </div>
-    <div class="col-md-3">
-      <label class="form-label">Situação</label>
-      {% include "core/_filtro_situacao.html" %}
-    </div>
-    <div class="col-md-3 d-flex gap-2">
-      <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Filtrar</button>
-      <a href="{% url 'categorias:listar' %}" class="btn btn-outline-secondary">Limpar</a>
-    </div>
-  </form>
-</div>
-<div class="card p-3">
+<div class="table-card-custom">
+  {% url 'categorias:listar' as url_limpar %}
+  {% include "core/_filtro_busca.html" with placeholder="Pesquisar pelo nome da categoria" %}
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
+    <table class="table-custom">
       <thead><tr><th>Nome</th><th>Descrição</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
       <tbody>
         {% for obj in page_obj %}
         <tr>
-          <td><a href="{% url 'categorias:detalhar' obj.pk %}">{{ obj.nome }}</a></td>
-          <td>{{ obj.descricao|truncatechars:80|default:"—" }}</td>
+          <td class="table-product-name"><a href="{% url 'categorias:detalhar' obj.pk %}">{{ obj.nome }}</a></td>
+          <td class="quebra text-muted-green">{{ obj.descricao|truncatechars:80|default:"—" }}</td>
           <td>{% include "core/_status.html" %}</td>
-          <td class="text-end">
-            <a href="{% url 'categorias:detalhar' obj.pk %}" class="btn btn-sm btn-outline-secondary" title="Detalhar"><i class="bi bi-eye"></i></a>
-            {% if permissoes.CADASTRAR %}<a href="{% url 'categorias:editar' obj.pk %}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>{% endif %}
-          </td>
+          <td>{% include "core/_acoes_linha.html" with ns="categorias" %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="4" class="text-center text-muted py-4">Nenhuma categoria encontrada.</td></tr>
+        {% include "core/_vazio.html" with colunas=4 icone="tags" mensagem="Nenhuma categoria encontrada." %}
         {% endfor %}
       </tbody>
     </table>
@@ -45,4 +29,3 @@
   {% include "core/paginacao.html" %}
 </div>
 {% endblock %}
-

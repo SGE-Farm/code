@@ -1,49 +1,47 @@
 {% extends "core/base.html" %}
 {% load core_tags %}
 {% block titulo %}Cliente {{ cliente.nome }}{% endblock %}
-{% block cabecalho %}Cliente: {{ cliente.nome }}{% endblock %}
-{% block acoes %}
-<a href="{% url 'clientes:listar' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
-{% if permissoes.CADASTRAR %}<a href="{% url 'clientes:editar' cliente.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i> Editar</a>{% endif %}
-{% if permissoes.INATIVAR %}
-  {% if cliente.status %}
-  <a href="{% url 'clientes:inativar' cliente.pk %}" class="btn btn-warning"><i class="bi bi-slash-circle"></i> Inativar</a>
-  {% else %}
-  <a href="{% url 'clientes:reativar' cliente.pk %}" class="btn btn-success"><i class="bi bi-arrow-counterclockwise"></i> Reativar</a>
-  {% endif %}
-  <a href="{% url 'clientes:excluir' cliente.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Excluir</a>
-{% endif %}
-{% endblock %}
+{% block cabecalho %}{{ cliente.nome }}{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Cliente · {% include "core/_status.html" with obj=cliente %}</p>{% endblock %}
+{% block acoes %}{% include "core/_acoes_registro.html" with obj=cliente ns="clientes" %}{% endblock %}
 {% block conteudo %}
-<div class="card p-4 mb-3">
-  <dl class="row mb-0">
-    <dt class="col-sm-3">Nome</dt><dd class="col-sm-9">{{ cliente.nome }}</dd>
-    <dt class="col-sm-3">CPF</dt><dd class="col-sm-9">{{ cliente.cpf|documento }}</dd>
-    <dt class="col-sm-3">E-mail</dt><dd class="col-sm-9">{{ cliente.email }}</dd>
-    <dt class="col-sm-3">Telefone</dt><dd class="col-sm-9">{{ cliente.telefone }}</dd>
-    <dt class="col-sm-3">Endereço</dt><dd class="col-sm-9">{{ cliente.endereco|default:"—" }}</dd>
-    <dt class="col-sm-3">Situação</dt><dd class="col-sm-9">{% include "core/_status.html" with obj=cliente %}</dd>
-  </dl>
-</div>
-<div class="card p-3">
-  <h5 class="mb-3">Vendas deste cliente ({{ vendas|length }})</h5>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Nº</th><th>Data</th><th>Usuário</th><th class="text-end">Total</th><th>Situação</th></tr></thead>
-      <tbody>
-        {% for obj in vendas %}
-        <tr>
-          <td><a href="{% url 'vendas:detalhar' obj.pk %}">#{{ obj.pk }}</a></td>
-          <td>{{ obj.data|date:"d/m/Y" }}</td>
-          <td>{{ obj.usuario.nome }}</td>
-          <td class="text-end text-nowrap">{{ obj.calcularTotal|moeda }}</td>
-          <td>{% include "compras/_situacao.html" %}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma venda registrada.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<div class="row g-4">
+  <div class="col-xl-4 col-lg-5">
+    <div class="card mb-0 h-100">
+      <div class="card-header"><h2 class="card-title">Dados do cliente</h2></div>
+      <dl class="lista-detalhes mb-0">
+        <dt>CPF</dt><dd>{{ cliente.cpf|documento }}</dd>
+        <dt>E-mail</dt><dd>{{ cliente.email }}</dd>
+        <dt>Telefone</dt><dd>{{ cliente.telefone }}</dd>
+        <dt>Endereço</dt><dd>{{ cliente.endereco|default:"—" }}</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-xl-8 col-lg-7">
+    <div class="table-card-custom mb-0 h-100">
+      <div class="table-card-titulo">
+        <h2 class="card-title">Vendas deste cliente ({{ vendas|length }})</h2>
+        {% if permissoes.CADASTRAR and cliente.status %}<a href="{% url 'vendas:registrar' %}" class="btn-custom btn-custom-light btn-custom-sm"><i class="bi bi-plus-lg"></i> Nova venda</a>{% endif %}
+      </div>
+      <div class="table-responsive mt-3">
+        <table class="table-custom">
+          <thead><tr><th>Nº</th><th>Data</th><th>Usuário</th><th class="text-end">Total</th><th>Situação</th></tr></thead>
+          <tbody>
+            {% for obj in vendas %}
+            <tr>
+              <td class="table-order-id"><a href="{% url 'vendas:detalhar' obj.pk %}">#{{ obj.pk }}</a></td>
+              <td>{{ obj.data|date:"d/m/Y" }}</td>
+              <td>{{ obj.usuario.nome }}</td>
+              <td class="text-end table-amount">{{ obj.calcularTotal|moeda }}</td>
+              <td>{% include "compras/_situacao.html" %}</td>
+            </tr>
+            {% empty %}
+            {% include "core/_vazio.html" with colunas=5 icone="receipt" mensagem="Nenhuma venda registrada para este cliente." %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

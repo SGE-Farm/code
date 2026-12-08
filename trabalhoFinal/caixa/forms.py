@@ -11,13 +11,13 @@ class FiltroCaixaForm(forms.Form):
     )
 
     data_inicio = forms.DateField(
-        label="De", required=False, widget=forms.DateInput(attrs={"type": "date", "class": "form-control"})
+        label="De", required=False, widget=forms.DateInput(attrs={"type": "date", "class": "form-control-custom"})
     )
     data_fim = forms.DateField(
-        label="Até", required=False, widget=forms.DateInput(attrs={"type": "date", "class": "form-control"})
+        label="Até", required=False, widget=forms.DateInput(attrs={"type": "date", "class": "form-control-custom"})
     )
     tipo = forms.ChoiceField(
-        label="Tipo", required=False, choices=TIPOS, widget=forms.Select(attrs={"class": "form-select"})
+        label="Tipo", required=False, choices=TIPOS, widget=forms.Select(attrs={"class": "form-select-custom"})
     )
 
     def __init__(self, *args, **kwargs):

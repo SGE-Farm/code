@@ -1,80 +1,41 @@
-{% comment %}
-Itens de menu dos módulos. Links de módulos ainda sem telas ficam ocultos
-({% url ... as link %} não gera erro quando a rota não existe).
-{% endcomment %}
+{% comment %}Itens de menu dos módulos, exibidos conforme as permissões do usuário.{% endcomment %}
 {% with ns=request.resolver_match.namespace %}
+{% if permissoes.CONSULTAR %}
 <div class="sidebar-menu-section">
   <div class="sidebar-menu-title">Cadastros</div>
   <ul class="sidebar-menu-list">
-    {% url 'produtos:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'produtos' %} active{% endif %}" title="Produtos">
-        <i class="bi bi-capsule"></i><span>Produtos</span>
-      </a>
+      <a href="{% url 'produtos:listar' %}" class="sidebar-menu-link{% if ns == 'produtos' %} active{% endif %}" title="Produtos"><i class="bi bi-capsule"></i><span>Produtos</span></a>
     </li>
-    {% endif %}
-    {% url 'categorias:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'categorias' %} active{% endif %}" title="Categorias">
-        <i class="bi bi-tags"></i><span>Categorias</span>
-      </a>
+      <a href="{% url 'categorias:listar' %}" class="sidebar-menu-link{% if ns == 'categorias' %} active{% endif %}" title="Categorias"><i class="bi bi-tags"></i><span>Categorias</span></a>
     </li>
-    {% endif %}
-    {% url 'fornecedores:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'fornecedores' %} active{% endif %}" title="Fornecedores">
-        <i class="bi bi-truck"></i><span>Fornecedores</span>
-      </a>
+      <a href="{% url 'fornecedores:listar' %}" class="sidebar-menu-link{% if ns == 'fornecedores' %} active{% endif %}" title="Fornecedores"><i class="bi bi-truck"></i><span>Fornecedores</span></a>
     </li>
-    {% endif %}
-    {% url 'clientes:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'clientes' %} active{% endif %}" title="Clientes">
-        <i class="bi bi-people"></i><span>Clientes</span>
-      </a>
+      <a href="{% url 'clientes:listar' %}" class="sidebar-menu-link{% if ns == 'clientes' %} active{% endif %}" title="Clientes"><i class="bi bi-people"></i><span>Clientes</span></a>
     </li>
-    {% endif %}
   </ul>
 </div>
 <div class="sidebar-menu-section">
   <div class="sidebar-menu-title">Movimentações</div>
   <ul class="sidebar-menu-list">
-    {% url 'estoque:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'estoque' %} active{% endif %}" title="Estoque">
-        <i class="bi bi-box-seam"></i><span>Estoque</span>
-      </a>
+      <a href="{% url 'estoque:listar' %}" class="sidebar-menu-link{% if ns == 'estoque' %} active{% endif %}" title="Estoque"><i class="bi bi-box-seam"></i><span>Estoque</span></a>
     </li>
-    {% endif %}
-    {% url 'compras:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'compras' %} active{% endif %}" title="Compras">
-        <i class="bi bi-cart-plus"></i><span>Compras</span>
-      </a>
+      <a href="{% url 'compras:listar' %}" class="sidebar-menu-link{% if ns == 'compras' %} active{% endif %}" title="Compras"><i class="bi bi-cart-plus"></i><span>Compras</span></a>
     </li>
-    {% endif %}
-    {% url 'vendas:listar' as link %}
-    {% if link %}
     <li class="sidebar-menu-item">
-      <a href="{{ link }}" class="sidebar-menu-link{% if ns == 'vendas' %} active{% endif %}" title="Vendas">
-        <i class="bi bi-receipt"></i><span>Vendas</span>
-      </a>
+      <a href="{% url 'vendas:listar' %}" class="sidebar-menu-link{% if ns == 'vendas' %} active{% endif %}" title="Vendas"><i class="bi bi-receipt"></i><span>Vendas</span></a>
     </li>
-    {% endif %}
     {% if permissoes.CONSULTAR_CAIXA %}
     <li class="sidebar-menu-item">
-      <a href="{% url 'caixa:listar' %}" class="sidebar-menu-link{% if ns == 'caixa' %} active{% endif %}" title="Caixa">
-        <i class="bi bi-cash-coin"></i><span>Caixa</span>
-      </a>
+      <a href="{% url 'caixa:listar' %}" class="sidebar-menu-link{% if ns == 'caixa' %} active{% endif %}" title="Caixa"><i class="bi bi-cash-coin"></i><span>Caixa</span></a>
     </li>
     {% endif %}
   </ul>
 </div>
+{% endif %}
 {% endwith %}
-

@@ -1,0 +1,5 @@
+{% comment %}Botões padrão de formulário. Espera `url_cancelar` e, opcionalmente, `rotulo_salvar`.{% endcomment %}
+<div class="d-flex gap-2 flex-wrap pt-2">
+  <button type="submit" class="btn-custom btn-custom-primary"><i class="bi bi-check-lg"></i> {{ rotulo_salvar|default:"Salvar" }}</button>
+  <a href="{{ url_cancelar }}" class="btn-custom btn-custom-light">Cancelar</a>
+</div>

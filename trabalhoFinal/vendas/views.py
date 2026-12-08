@@ -100,7 +100,7 @@ def cancelar(request, pk):
                 "voltarão ao estoque. Esta operação não pode ser desfeita."
             ),
             "botao": "Cancelar venda",
-            "botao_classe": "btn-danger",
+            "botao_classe": "btn-custom-danger",
             "url_cancelar": url_detalhe,
         },
     )

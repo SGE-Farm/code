@@ -1,0 +1,24 @@
+{% comment %}
+Atalhos de cadastro (componente "Quick Actions" do template), exibidos só
+para as rotas que o usuário pode acessar. A autorização é feita nas views.
+{% endcomment %}
+{% if permissoes.CADASTRAR or permissoes.REGISTRAR_COMPRA %}
+<div class="dropdown ms-2">
+  <button class="btn-quick-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="acoes-rapidas">
+    <i class="bi bi-plus-lg"></i><span>Novo</span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-quick-action" aria-labelledby="acoes-rapidas">
+    <li class="dropdown-header">Movimentações</li>
+    {% if permissoes.CADASTRAR %}<li><a class="dropdown-item" href="{% url 'vendas:registrar' %}"><i class="bi bi-receipt"></i> Nova venda</a></li>{% endif %}
+    {% if permissoes.REGISTRAR_COMPRA %}<li><a class="dropdown-item" href="{% url 'compras:registrar' %}"><i class="bi bi-cart-plus"></i> Nova compra</a></li>{% endif %}
+    {% if permissoes.CADASTRAR %}
+    <li><hr class="dropdown-divider" /></li>
+    <li class="dropdown-header">Cadastros</li>
+    <li><a class="dropdown-item" href="{% url 'produtos:cadastrar' %}"><i class="bi bi-capsule"></i> Produto</a></li>
+    <li><a class="dropdown-item" href="{% url 'clientes:cadastrar' %}"><i class="bi bi-people"></i> Cliente</a></li>
+    <li><a class="dropdown-item" href="{% url 'fornecedores:cadastrar' %}"><i class="bi bi-truck"></i> Fornecedor</a></li>
+    <li><a class="dropdown-item" href="{% url 'categorias:cadastrar' %}"><i class="bi bi-tags"></i> Categoria</a></li>
+    {% endif %}
+  </ul>
+</div>
+{% endif %}

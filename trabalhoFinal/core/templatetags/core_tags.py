@@ -21,6 +21,32 @@ def moeda(valor):
     """Formata valores monetários no padrão brasileiro (R$ 1.234,56)."""
     if valor in (None, ""):
         return ""
-    texto = f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
-    return f"R$ {texto}"
+    texto = f"{abs(valor):,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"−R$ {texto}" if valor < 0 else f"R$ {texto}"
 
+
+
+# Seções do menu, usadas no breadcrumb: namespace -> (rótulo, rota da listagem).
+SECOES = {
+    "produtos": ("Produtos", "produtos:listar"),
+    "categorias": ("Categorias", "categorias:listar"),
+    "fornecedores": ("Fornecedores", "fornecedores:listar"),
+    "clientes": ("Clientes", "clientes:listar"),
+    "estoque": ("Estoque", "estoque:listar"),
+    "compras": ("Compras", "compras:listar"),
+    "vendas": ("Vendas", "vendas:listar"),
+    "caixa": ("Caixa", "caixa:listar"),
+}
+
+
+@register.simple_tag(takes_context=True)
+def secao_atual(context):
+    """Seção da página atual para o breadcrumb: rótulo e link (None na própria listagem)."""
+    from django.urls import reverse
+
+    request = context.get("request")
+    match = getattr(request, "resolver_match", None)
+    if not match or match.namespace not in SECOES:
+        return None
+    rotulo, rota = SECOES[match.namespace]
+    return {"rotulo": rotulo, "url": None if match.url_name == "listar" else reverse(rota)}

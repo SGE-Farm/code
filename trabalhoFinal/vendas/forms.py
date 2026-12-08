@@ -57,7 +57,7 @@ class FiltroVendaForm(FiltroMovimentacaoForm):
         queryset=Cliente.objects.all(),
         required=False,
         empty_label="Todos",
-        widget=forms.Select(attrs={"class": "form-select"}),
+        widget=forms.Select(attrs={"class": "form-select-custom"}),
     )
     campo_pessoa = "cliente"
 

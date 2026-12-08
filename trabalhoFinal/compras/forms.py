@@ -14,7 +14,7 @@ MENSAGEM_DATA_INVALIDA = "Informe uma data válida."
 
 def campo_data(**kwargs):
     return forms.DateField(
-        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"),
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control-custom"}, format="%Y-%m-%d"),
         error_messages={"invalid": MENSAGEM_DATA_INVALIDA},
         **kwargs,
     )
@@ -135,7 +135,7 @@ class FiltroMovimentacaoForm(forms.Form):
         required=False,
         choices=SITUACOES,
         initial="confirmadas",
-        widget=forms.Select(attrs={"class": "form-select"}),
+        widget=forms.Select(attrs={"class": "form-select-custom"}),
     )
 
     # Nome do campo da pessoa relacionada (fornecedor ou cliente), definido nas subclasses.
@@ -170,7 +170,7 @@ class FiltroCompraForm(FiltroMovimentacaoForm):
         queryset=Fornecedor.objects.all(),
         required=False,
         empty_label="Todos",
-        widget=forms.Select(attrs={"class": "form-select"}),
+        widget=forms.Select(attrs={"class": "form-select-custom"}),
     )
     campo_pessoa = "fornecedor"
 

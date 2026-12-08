@@ -1,14 +1,14 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Screen - Farmácia SGE</title>
+    <title>Entrar | Farmácia SGE</title>
     
     <!-- SEO Optimization -->
-    <meta name="description" content="Login Screen - Farmácia SGE">
+    <meta name="description" content="Acesso ao sistema da Farmácia SGE">
     <meta name="author" content="Farmácia SGE">
     
     <!-- Favicon -->
@@ -43,8 +43,9 @@
             <p class="login-subtitle">Entre para acessar o sistema.</p>
 
             {% if erro_login %}
-            <div class="alert alert-danger" role="alert">
-                {{ erro_login }}
+            <div class="alert-custom alert-custom-danger" role="alert">
+                <i class="bi bi-exclamation-octagon-fill alert-custom-icon"></i>
+                <div class="alert-custom-content">{{ erro_login }}</div>
             </div>
             {% endif %}
             
@@ -70,7 +71,7 @@
                     <div class="login-input-group">
                         <i class="bi bi-shield-lock input-icon"></i>
                         <input type="password" id="password" name="senha" class="login-input login-input-password" placeholder="••••••••" required>
-                        <button type="button" class="password-toggle-btn" id="toggle-password" aria-label="Show password">
+                        <button type="button" class="password-toggle-btn" id="toggle-password" aria-label="Mostrar senha">
                             <i class="bi bi-eye"></i>
                         </button>
                     </div>

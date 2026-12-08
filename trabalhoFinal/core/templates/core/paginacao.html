@@ -1,19 +1,24 @@
-{% if page_obj.paginator.num_pages > 1 %}
-<nav aria-label="Paginação" class="mt-3">
-  <ul class="pagination justify-content-center mb-0">
-    {% if page_obj.has_previous %}
-    <li class="page-item"><a class="page-link" href="{% querystring page=1 %}">« Primeira</a></li>
-    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">‹ Anterior</a></li>
-    {% endif %}
-    <li class="page-item disabled">
-      <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-    </li>
-    {% if page_obj.has_next %}
-    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Próxima ›</a></li>
-    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.paginator.num_pages %}">Última »</a></li>
-    {% endif %}
-  </ul>
-</nav>
-{% endif %}
-<p class="text-muted small text-center mt-2 mb-0">{{ page_obj.paginator.count }} registro{{ page_obj.paginator.count|pluralize }} encontrado{{ page_obj.paginator.count|pluralize }}.</p>
-
+<div class="table-footer-control">
+  <span class="table-pagination-info">{{ page_obj.paginator.count }} registro{{ page_obj.paginator.count|pluralize }} encontrado{{ page_obj.paginator.count|pluralize }}{% if page_obj.paginator.num_pages > 1 %} · página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}{% endif %}.</span>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav aria-label="Paginação">
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+        <a class="page-link" href="{% if page_obj.has_previous %}{% querystring page=page_obj.previous_page_number %}{% else %}#{% endif %}" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></a>
+      </li>
+      {% for numero in page_obj.paginator.get_elided_page_range %}
+        {% if numero == page_obj.paginator.ELLIPSIS %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+        {% elif numero == page_obj.number %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ numero }}</span></li>
+        {% else %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=numero %}">{{ numero }}</a></li>
+        {% endif %}
+      {% endfor %}
+      <li class="page-item{% if not page_obj.has_next %} disabled{% endif %}">
+        <a class="page-link" href="{% if page_obj.has_next %}{% querystring page=page_obj.next_page_number %}{% else %}#{% endif %}" aria-label="Próxima página"><i class="bi bi-chevron-right"></i></a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+</div>

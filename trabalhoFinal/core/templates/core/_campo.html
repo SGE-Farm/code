@@ -1,7 +1,6 @@
-<div class="mb-3">
-  <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}{% if campo.field.required %} *{% endif %}</label>
+<div class="mb-3{% if campo.errors %} has-error{% endif %}">
+  <label for="{{ campo.id_for_label }}" class="form-label-custom">{{ campo.label }}{% if campo.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
   {{ campo }}
-  {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
-  {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+  {% if campo.help_text %}<div class="form-text text-muted-green">{{ campo.help_text }}</div>{% endif %}
+  {% for erro in campo.errors %}<div class="form-feedback-custom invalid-custom"><i class="bi bi-exclamation-circle-fill"></i> {{ erro }}</div>{% endfor %}
 </div>
-

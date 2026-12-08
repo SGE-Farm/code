@@ -1,2 +1,4 @@
-{{ campo }}
-{% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+<div{% if campo.errors %} class="has-error"{% endif %}>
+  {{ campo }}
+  {% for erro in campo.errors %}<div class="form-feedback-custom invalid-custom">{{ erro }}</div>{% endfor %}
+</div>

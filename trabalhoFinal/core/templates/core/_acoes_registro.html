@@ -1,0 +1,16 @@
+{% comment %}
+Ações do cabeçalho do detalhe de um cadastro. Espera `obj` e `ns` (namespace
+das rotas). Exibe apenas as ações permitidas; a autorização é feita nas views.
+{% endcomment %}
+{% with r_listar=ns|add:":listar" r_editar=ns|add:":editar" r_inativar=ns|add:":inativar" r_reativar=ns|add:":reativar" r_excluir=ns|add:":excluir" %}
+<a href="{% url r_listar %}" class="btn-custom btn-custom-light"><i class="bi bi-arrow-left"></i> Voltar</a>
+{% if permissoes.CADASTRAR %}<a href="{% url r_editar obj.pk %}" class="btn-custom btn-custom-primary"><i class="bi bi-pencil"></i> Editar</a>{% endif %}
+{% if permissoes.INATIVAR %}
+  {% if obj.status %}
+  <a href="{% url r_inativar obj.pk %}" class="btn-custom btn-custom-warning"><i class="bi bi-slash-circle"></i> Inativar</a>
+  {% else %}
+  <a href="{% url r_reativar obj.pk %}" class="btn-custom btn-custom-secondary"><i class="bi bi-arrow-counterclockwise"></i> Reativar</a>
+  {% endif %}
+  <a href="{% url r_excluir obj.pk %}" class="btn-custom btn-custom-outline-danger"><i class="bi bi-trash"></i> Excluir</a>
+{% endif %}
+{% endwith %}

@@ -2,31 +2,30 @@
 {% load core_tags %}
 {% block titulo %}Compras{% endblock %}
 {% block cabecalho %}Compras{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Entradas de produtos no estoque a partir dos fornecedores.</p>{% endblock %}
 {% block acoes %}
-{% if permissoes.REGISTRAR_COMPRA %}<a href="{% url 'compras:registrar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova compra</a>{% endif %}
+{% if permissoes.REGISTRAR_COMPRA %}<a href="{% url 'compras:registrar' %}" class="btn-custom btn-custom-primary"><i class="bi bi-plus-lg"></i> Nova compra</a>{% endif %}
 {% endblock %}
 {% block conteudo %}
-{% url 'compras:listar' as url_limpar %}
-{% include "compras/_filtro.html" %}
-<div class="card p-3">
+<div class="table-card-custom">
+  {% url 'compras:listar' as url_limpar %}
+  {% include "core/_filtro_form.html" %}
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Nº</th><th>Data</th><th>Fornecedor</th><th>Usuário</th><th class="text-end">Total</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+    <table class="table-custom">
+      <thead><tr><th>Nº</th><th>Data</th><th>Fornecedor</th><th>Registrada por</th><th class="text-end">Total</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
       <tbody>
         {% for obj in page_obj %}
         <tr>
-          <td><a href="{% url 'compras:detalhar' obj.pk %}">#{{ obj.pk }}</a></td>
+          <td class="table-order-id"><a href="{% url 'compras:detalhar' obj.pk %}">#{{ obj.pk }}</a></td>
           <td>{{ obj.data|date:"d/m/Y" }}</td>
-          <td>{{ obj.fornecedor.nome }}</td>
+          <td class="table-product-name">{{ obj.fornecedor.nome }}</td>
           <td>{{ obj.usuario.nome }}</td>
-          <td class="text-end text-nowrap">{{ obj.calcularTotal|moeda }}</td>
+          <td class="text-end table-amount">{{ obj.calcularTotal|moeda }}</td>
           <td>{% include "compras/_situacao.html" %}</td>
-          <td class="text-end">
-            <a href="{% url 'compras:detalhar' obj.pk %}" class="btn btn-sm btn-outline-secondary" title="Detalhar"><i class="bi bi-eye"></i></a>
-          </td>
+          <td><div class="d-flex justify-content-end"><a href="{% url 'compras:detalhar' obj.pk %}" class="table-btn-action" title="Detalhar" aria-label="Detalhar"><i class="bi bi-eye"></i></a></div></td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="text-center text-muted py-4">Nenhuma compra encontrada.</td></tr>
+        {% include "core/_vazio.html" with colunas=7 icone="cart" mensagem="Nenhuma compra encontrada para os filtros informados." %}
         {% endfor %}
       </tbody>
     </table>

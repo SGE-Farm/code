@@ -1,0 +1,15 @@
+{% comment %}
+Barra de pesquisa + situação dos cadastros. Espera `q`, `placeholder`,
+`url_limpar` e, opcionalmente, `situacao` e `situacoes`.
+{% endcomment %}
+<form method="get" class="table-header-control">
+  <div class="table-search-box">
+    <i class="bi bi-search table-search-icon"></i>
+    <input type="search" name="q" value="{{ q }}" class="table-search-input" placeholder="{{ placeholder }}" aria-label="Pesquisar">
+  </div>
+  <div class="table-filter-group">
+    {% if situacoes %}{% include "core/_filtro_situacao.html" %}{% endif %}
+    <button type="submit" class="btn-table-action"><i class="bi bi-funnel"></i> Filtrar</button>
+    <a href="{{ url_limpar }}" class="btn-table-action"><i class="bi bi-x-lg"></i> Limpar</a>
+  </div>
+</form>

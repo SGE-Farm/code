@@ -1,0 +1,24 @@
+{% comment %}
+Barra de filtros a partir de um Form do Django (compras, vendas e caixa).
+Espera `filtro` e `url_limpar`.
+{% endcomment %}
+<form method="get" class="table-header-control">
+  <div class="table-filter-group">
+    {% for campo in filtro %}
+    <div class="filtro-item">
+      <label class="filtro-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="table-filter-group">
+    <button type="submit" class="btn-table-action"><i class="bi bi-funnel"></i> Filtrar</button>
+    <a href="{{ url_limpar }}" class="btn-table-action"><i class="bi bi-x-lg"></i> Limpar</a>
+  </div>
+  {% if filtro.errors %}
+  <div class="w-100">
+    {% for erro in filtro.non_field_errors %}<div class="form-feedback-custom invalid-custom"><i class="bi bi-exclamation-circle-fill"></i> {{ erro }}</div>{% endfor %}
+    {% for campo in filtro %}{% for erro in campo.errors %}<div class="form-feedback-custom invalid-custom"><i class="bi bi-exclamation-circle-fill"></i> {{ campo.label }}: {{ erro }}</div>{% endfor %}{% endfor %}
+  </div>
+  {% endif %}
+</form>

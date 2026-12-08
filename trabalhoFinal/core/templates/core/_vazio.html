@@ -1,0 +1,7 @@
+{% comment %}Linha de estado vazio em tabelas. Espera `colunas`, `mensagem` e, opcionalmente, `icone`.{% endcomment %}
+<tr><td colspan="{{ colunas }}" class="quebra">
+  <div class="estado-vazio">
+    <i class="bi bi-{{ icone|default:'inbox' }} empty-state-icon"></i>
+    <p>{{ mensagem }}</p>
+  </div>
+</td></tr>

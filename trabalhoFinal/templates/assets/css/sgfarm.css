@@ -1,0 +1,117 @@
+/*
+ * SGFarm: complementos ao design system do Spark Admin (main.css).
+ * Usa somente as variáveis do template; não redefine a identidade visual.
+ */
+
+/* Utilitários usados pelo template, mas não declarados em main.css */
+.text-muted-green { color: var(--text-muted-green) !important; }
+.text-main { color: var(--text-main) !important; }
+
+/* Cabeçalho da página: breadcrumb acima do título */
+.page-header .breadcrumb {
+    font-size: 0.8rem;
+    margin-bottom: 0.35rem;
+}
+.page-header .breadcrumb-item a { color: var(--text-muted-green); }
+.page-header .breadcrumb-item a:hover { color: var(--brand-forest-medium); }
+.page-header .breadcrumb-item.active { color: var(--text-main); }
+
+/* Badge neutro (registro inativo), na mesma forma do badge-table do template */
+.badge-table.neutral {
+    background-color: rgba(108, 126, 117, 0.12);
+    color: var(--text-muted-green);
+}
+.badge-table.neutral::before { background-color: var(--text-muted-green); }
+
+/* Linha de tabela com estoque igual ou inferior ao mínimo */
+.table-custom tbody tr.table-danger > td { background-color: rgba(239, 68, 68, 0.05); }
+
+/* Células que podem quebrar linha (descrições, endereços) */
+.table-custom td.quebra { white-space: normal; min-width: 14rem; }
+
+/* Barra de filtros dentro de table-header-control */
+.table-filter-group { flex-wrap: wrap; }
+.table-filter-group .form-select-custom,
+.table-filter-group .form-control-custom {
+    width: auto;
+    min-width: 9rem;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+    font-size: 0.85rem;
+}
+.filtro-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.filtro-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted-green);
+    margin: 0;
+    white-space: nowrap;
+}
+.form-check-label-custom {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* Campo com erro de validação (wrapper .has-error em core/_campo.html) */
+.has-error .form-control-custom,
+.has-error .form-select-custom { border-color: var(--sys-red) !important; }
+
+/* Lista de detalhes (dt/dd) */
+.lista-detalhes dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted-green);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.lista-detalhes dd { font-weight: 600; margin-bottom: 0.85rem; }
+.lista-detalhes dd:last-child { margin-bottom: 0; }
+
+/* Cabeçalho de seção em cards de tabela */
+.table-card-titulo {
+    padding: 1.25rem 1.25rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* Linhas de itens (compra e venda): campos compactos dentro da tabela */
+.table-itens td { vertical-align: top; }
+.table-itens .form-select-custom { min-width: 16rem; }
+.table-itens .form-control-custom { min-width: 7rem; }
+.table-itens tfoot td,
+.table-itens tfoot th { background-color: #F8FAF9; border-top: 1px solid rgba(11, 19, 15, 0.08); }
+
+/* Dashboard: badge do card de destaque quando não há alerta */
+.alert-green-badge.ok::before {
+    background-color: var(--brand-lime);
+    animation: none;
+}
+.alert-green-card .alert-green-text .destaque { color: var(--brand-lime); }
+
+/* Estado vazio */
+.estado-vazio {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted-green);
+}
+.estado-vazio p { margin: 0.5rem 0 0; font-size: 0.875rem; }
+
+/* Navbar sem a busca central da demonstração: duas colunas (ações à esquerda, perfil à direita) */
+@media (min-width: 1201px) {
+    .navbar-custom { grid-template-columns: 1fr auto !important; }
+}
+
+/* Valores monetários nos cards de indicadores não quebram linha */
+.card-stat .stat-value {
+    font-size: clamp(1.35rem, 1.6vw, 2rem);
+    white-space: nowrap;
+}
+.alert-green-card .alert-green-text,
+.alert-green-card .alert-green-link { padding-right: 3.5rem; }

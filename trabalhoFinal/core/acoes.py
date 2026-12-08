@@ -9,19 +9,19 @@ ACOES = {
         "titulo": "Inativar",
         "pergunta": "Deseja inativar {artigo} {nome} “{obj}”? O registro deixará de aparecer nas listagens padrão, mas o histórico será preservado.",
         "sucesso": "{Nome} “{obj}” inativad{genero} com sucesso.",
-        "botao": "btn-warning",
+        "botao": "btn-custom-warning",
     },
     "reativar": {
         "titulo": "Reativar",
         "pergunta": "Deseja reativar {artigo} {nome} “{obj}”?",
         "sucesso": "{Nome} “{obj}” reativad{genero} com sucesso.",
-        "botao": "btn-success",
+        "botao": "btn-custom-secondary",
     },
     "excluir": {
         "titulo": "Excluir",
         "pergunta": "Deseja excluir definitivamente {artigo} {nome} “{obj}”? Esta operação não pode ser desfeita.",
         "sucesso": "{Nome} “{obj}” excluíd{genero} com sucesso.",
-        "botao": "btn-danger",
+        "botao": "btn-custom-danger",
     },
 }
 
