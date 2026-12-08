@@ -3,6 +3,7 @@
 Uso:
     python manage.py povoar            # banco sem produtos cadastrados
     python manage.py povoar --limpar   # apaga cadastros e movimentações antes
+    python manage.py povoar --se-vazio # povoa só se o banco estiver vazio (usado no Docker)
 
 Usuários: um único administrador, admin@sgfarm.com, e funcionários
 <nome>@gmail.com (ex.: carlos@gmail.com), todos com a senha "admin". Outros
@@ -210,6 +211,11 @@ class Command(BaseCommand):
             action="store_true",
             help="Apaga produtos, categorias, fornecedores, clientes, compras, vendas e caixa antes.",
         )
+        parser.add_argument(
+            "--se-vazio",
+            action="store_true",
+            help="Povoa somente se o banco ainda não tiver produtos nem vendas; senão, não faz nada.",
+        )
         parser.add_argument("--dias", type=int, default=180, help="Dias de movimentação (padrão: 180).")
         parser.add_argument("--clientes", type=int, default=80, help="Clientes cadastrados (padrão: 80).")
         parser.add_argument(
@@ -230,12 +236,22 @@ class Command(BaseCommand):
         parser.add_argument("--semente", type=int, default=2026, help="Semente aleatória (padrão: 2026).")
 
     def handle(self, *args, **opcoes):
+        tem_dados = Produto.objects.exists() or Venda.objects.exists()
+        if opcoes["se_vazio"]:
+            # Na inicialização automática, nunca impede o servidor de subir.
+            if tem_dados:
+                self.stdout.write("Banco já povoado: nada a fazer.")
+                return
+            if not settings.DEBUG:
+                self.stdout.write("DEBUG=False: povoamento automático ignorado.")
+                return
+            opcoes["limpar"] = False
         if not settings.DEBUG:
             raise CommandError("Este comando só pode ser executado com DEBUG=True.")
         for opcao in ("dias", "clientes", "usuarios", "produtos", "fornecedores"):
             if opcoes[opcao] < 1:
                 raise CommandError(f"Informe --{opcao} maior que zero.")
-        if not opcoes["limpar"] and (Produto.objects.exists() or Venda.objects.exists()):
+        if not opcoes["limpar"] and tem_dados:
             raise CommandError(
                 "O banco já tem cadastros. Use --limpar para apagá-los e povoar novamente."
             )

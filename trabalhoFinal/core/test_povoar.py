@@ -75,6 +75,17 @@ class PovoarTests(TestCase):
         self.assertFalse(Usuario.objects.filter(email="extra@gmail.com").exists())
         self.assertTrue(Funcionario.objects.filter(email="daniel@gmail.com").exists())
 
+    def test_se_vazio_povoa_banco_vazio_e_depois_nao_faz_nada(self):
+        self.assertIn("Banco povoado com sucesso", self.povoar("--se-vazio"))
+        vendas = Venda.objects.count()
+        self.assertIn("nada a fazer", self.povoar("--se-vazio"))
+        self.assertEqual(Venda.objects.count(), vendas)
+
+    @override_settings(DEBUG=False)
+    def test_se_vazio_nao_bloqueia_sem_debug(self):
+        self.assertIn("ignorado", self.povoar("--se-vazio"))
+        self.assertFalse(Produto.objects.exists())
+
     @override_settings(DEBUG=False)
     def test_exige_debug(self):
         with self.assertRaisesMessage(CommandError, "DEBUG=True"):

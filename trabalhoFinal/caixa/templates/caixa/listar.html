@@ -13,30 +13,24 @@
     <div class="card card-stat mb-0">
       <span class="stat-label"><i class="bi bi-truck"></i> Total gasto com fornecedores</span>
       <div class="stat-value text-danger">{{ resumo.total_gasto_fornecedores|moeda }}</div>
-      <small class="text-muted-green">Compras para abastecer o estoque.</small>
     </div>
   </div>
   <div class="col-md-6 col-xl-3">
     <div class="card card-stat mb-0">
       <span class="stat-label"><i class="bi bi-receipt"></i> Total faturado com vendas</span>
       <div class="stat-value text-primary">{{ resumo.total_faturado|moeda }}</div>
-      <small class="text-muted-green">Faturamento não é lucro.</small>
     </div>
   </div>
   <div class="col-md-6 col-xl-3">
     <div class="card card-stat mb-0">
       <span class="stat-label"><i class="bi bi-graph-up-arrow"></i> Lucro bruto estimado</span>
       <div class="stat-value {% if resumo.lucro_bruto < 0 %}text-danger{% else %}text-success{% endif %}">{{ resumo.lucro_bruto|moeda }}</div>
-      <small class="text-muted-green">
-        Vendas − custo dos produtos vendidos ({{ resumo.custo_produtos_vendidos|moeda }}){% if resumo.margem_bruta is not None %} · margem {{ resumo.margem_bruta|floatformat:1 }}%{% endif %}.
-      </small>
     </div>
   </div>
   <div class="col-md-6 col-xl-3">
     <div class="card card-stat mb-0">
       <span class="stat-label"><i class="bi bi-wallet2"></i> Saldo do caixa</span>
       <div class="stat-value {% if resumo.saldo < 0 %}text-danger{% else %}text-success{% endif %}">{{ resumo.saldo|moeda }}</div>
-      <small class="text-muted-green">Entradas (vendas) − saídas (compras).</small>
     </div>
   </div>
 </div>
