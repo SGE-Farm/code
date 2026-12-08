@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.contrib.auth.decorators import login_required
 from django.db.models import DecimalField, ExpressionWrapper, F, Sum
 from django.db.models.functions import TruncMonth
 from django.shortcuts import redirect, render
@@ -10,7 +11,6 @@ from caixa.models import MovimentacaoCaixa
 from compras.models import Compra, ItemCompra
 from core.permissoes import tem_permissao
 from produtos.models import Produto
-from usuarios.decorators import usuario_login_required
 from usuarios.permissions import Permissao
 from vendas.models import ItemVenda, Venda
 
@@ -102,7 +102,7 @@ def _ultimas_movimentacoes(incluir_compras):
     return movimentacoes[:ITENS_POR_LISTA]
 
 
-@usuario_login_required
+@login_required
 def dashboard(request):
     pode_comprar = tem_permissao(request, Permissao.REGISTRAR_COMPRA)
     contexto = {"pode_consultar": tem_permissao(request, Permissao.CONSULTAR), "pode_comprar": pode_comprar}

@@ -1,9 +1,11 @@
-from django.contrib.auth.hashers import check_password, make_password
+from django.conf import settings
+from django.contrib.auth.hashers import identify_hasher
+from django.contrib.auth.models import Group, User
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import EmailValidator
-from django.db import models
+from django.db import models, transaction
 
-from .permissions import PERMISSOES_ADMIN, PERMISSOES_FUNCIONARIO, Permissao
+from .permissions import GRUPO_ADMIN, GRUPO_FUNCIONARIO, Permissao
 
 
 class Pessoa(models.Model):
@@ -31,34 +33,91 @@ class Pessoa(models.Model):
 
 
 class Usuario(Pessoa):
-    senha = models.CharField(max_length=128)
+    """Perfil do sistema ligado a um usuário do django.contrib.auth.
+
+    O login, a sessão, a senha (`User.password`) e as permissões ficam no
+    `auth.User`; aqui ficam os dados da pessoa. `save()` mantém o `User` em dia:
+    o username é o e-mail, `is_active` acompanha `status` e o grupo acompanha o
+    perfil (Admin ou Funcionário).
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="usuario", verbose_name="usuário de acesso"
+    )
     status = models.BooleanField(default=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["email"], name="usuarios_email_unique"),
         ]
+        # Permissões do django.contrib.auth, uma para cada `Permissao`, atribuídas
+        # aos grupos "Administrador" e "Funcionário" (ver usuarios.apps).
+        default_permissions = ()
+        permissions = [(p.codigo, p.descricao) for p in Permissao]
+
+    # A senha é guardada somente no auth.User, como hash. Atribuir `senha` (texto
+    # puro ou um hash já pronto) troca a senha no próximo save().
+    @property
+    def senha(self):
+        if getattr(self, "_senha_nova", None) is not None:
+            return self._senha_nova
+        return self.user.password if self.user_id else ""
+
+    @senha.setter
+    def senha(self, valor):
+        self._senha_nova = valor or None
 
     def save(self, *args, **kwargs):
         self.email = (self.email or "").strip().lower()
         self.cpf = "".join(filter(str.isdigit, self.cpf))
         if not validar_cpf(self.cpf):
             raise ValidationError({"cpf": "CPF inválido."})
-        # Armazena apenas hash
-        if self.senha and not self.senha.startswith(("argon2", "pbkdf2", "bcrypt", "scrypt")):
-            self.senha = make_password(self.senha)
-        super().save(*args, **kwargs)
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            kwargs["update_fields"] = [f for f in update_fields if f != "senha"]
+        with transaction.atomic():
+            self._sincronizar_user()
+            super().save(*args, **kwargs)
+
+    def _sincronizar_user(self):
+        user = self.user if self.user_id else User()
+        user.username = self.email[:150]
+        user.email = self.email
+        user.first_name = (self.nome or "")[:150]
+        user.is_active = self.status
+        senha = getattr(self, "_senha_nova", None)
+        if senha is not None:
+            try:
+                identify_hasher(senha)  # já é um hash: guarda como está
+                user.password = senha
+            except ValueError:
+                user.set_password(senha)
+        elif not user.password:
+            user.set_unusable_password()
+        user.save()
+        self.user = user
+        self._senha_nova = None
+        grupo = self.nome_do_grupo()
+        if grupo:
+            user.groups.set([Group.objects.get_or_create(name=grupo)[0]])
+
+    def nome_do_grupo(self):
+        if isinstance(self, Admin):
+            return GRUPO_ADMIN
+        if isinstance(self, Funcionario):
+            return GRUPO_FUNCIONARIO
+        return None
 
     def autenticar(self, email, senha):
-        if not self.status:
+        if not self.status or not self.user_id:
             return False
-        if not senha or self.email.lower() != email.lower():
+        if not senha or self.email.lower() != (email or "").strip().lower():
             return False
-        return check_password(senha, self.senha)
+        return self.user.check_password(senha)
 
     def alterarSenha(self, novaSenha):
-        self.senha = make_password(novaSenha)
-        self.save(update_fields=["senha"])
+        self.senha = novaSenha
+        self.save()
 
     def ativar(self):
         self.status = True
@@ -69,13 +128,17 @@ class Usuario(Pessoa):
         self.save(update_fields=["status"])
 
     def possuiPermissao(self, permissao: Permissao) -> bool:
-        if not isinstance(permissao, Permissao):
+        """Consulta as permissões do django.contrib.auth (grupos do usuário)."""
+        if not isinstance(permissao, Permissao) or not self.status or not self.user_id:
             return False
-        if isinstance(self, Admin):
-            return permissao in PERMISSOES_ADMIN
-        if isinstance(self, Funcionario):
-            return permissao in PERMISSOES_FUNCIONARIO
-        return False
+        return self.user.has_perm(permissao.perm)
+
+    @classmethod
+    def do_user(cls, user):
+        """Perfil (Admin ou Funcionario) do auth.User informado, ou None."""
+        if user is None or not user.is_authenticated:
+            return None
+        return Admin.objects.filter(user=user).first() or Funcionario.objects.filter(user=user).first()
 
 
 class Funcionario(Usuario):

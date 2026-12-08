@@ -52,12 +52,13 @@ class Compra(models.Model):
     def usuario_pode_comprar(usuario_id):
         """Regra de domínio: só o Admin ativo compra de fornecedores.
 
-        Consulta o perfil pelo id porque o usuário da sessão chega como a classe
-        base `Usuario`, sem indicar se é Admin ou Funcionário.
+        Além da permissão (django.contrib.auth), exige o perfil Admin.
         """
         from usuarios.models import Admin
+        from usuarios.permissions import Permissao
 
-        return Admin.objects.filter(pk=usuario_id, status=True).exists()
+        admin = Admin.objects.select_related("user").filter(pk=usuario_id, status=True).first()
+        return admin is not None and admin.possuiPermissao(Permissao.REGISTRAR_COMPRA)
 
     @classmethod
     def registrarCompra(cls, usuario, fornecedor, data, itens):
@@ -117,6 +118,10 @@ class Compra(models.Model):
                     item.produto.removerEstoque(item.quantidade)
                 self.status = False
                 self.save(update_fields=["status"])
+                # O valor pago volta ao caixa (estorno do lançamento da compra).
+                MovimentacaoCaixa.estornar(
+                    MovimentacaoCaixa.Origem.COMPRA, self, descricao=f"Cancelamento da {self} · {self.fornecedor}"
+                )
         except ValidationError as erro:
             raise ValidationError(
                 "Não é possível cancelar a compra: parte dos produtos já foi vendida. "

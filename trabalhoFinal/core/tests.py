@@ -1,9 +1,9 @@
+from django.contrib.auth.models import AnonymousUser, User
 from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
-from usuarios.models import Usuario
 from usuarios.permissions import PERMISSOES_ADMIN, PERMISSOES_FUNCIONARIO, Permissao
 
 from .decorators import exige_permissao
@@ -59,8 +59,8 @@ class ExigePermissaoTests(TestCase):
 
     def _requisicao(self, usuario):
         request = self.factory.get("/protegida/")
-        # Simula o middleware de usuários, que carrega a classe base `Usuario`.
-        request.usuario = Usuario.objects.get(pk=usuario.pk) if usuario else None
+        # Simula o AuthenticationMiddleware, que carrega o auth.User da sessão.
+        request.user = User.objects.get(pk=usuario.user_id) if usuario else AnonymousUser()
         return request
 
     def test_sem_login_redireciona_para_autenticacao(self):

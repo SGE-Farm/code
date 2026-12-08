@@ -140,6 +140,10 @@ class Venda(models.Model):
                 item.produto.adicionarEstoque(item.quantidade)
             self.status = False
             self.save(update_fields=["status"])
+            # O valor recebido sai do caixa e o custo deixa de contar no lucro bruto.
+            MovimentacaoCaixa.estornar(
+                MovimentacaoCaixa.Origem.VENDA, self, descricao=f"Cancelamento da {self} · {self.nome_cliente}"
+            )
 
     def calcularSubtotal(self):
         """Soma dos itens pelo preço cheio, antes do desconto."""

@@ -17,13 +17,22 @@ class MovimentacaoCaixa(models.Model):
     class Origem(models.TextChoices):
         COMPRA = "COMPRA", "Compra"
         VENDA = "VENDA", "Venda"
+        # Estornos: lançados quando a compra ou a venda é cancelada. O lançamento
+        # original é preservado e o estorno o anula, com o mesmo valor e custo.
+        ESTORNO_COMPRA = "ESTORNO_COMPRA", "Cancelamento de compra"
+        ESTORNO_VENDA = "ESTORNO_VENDA", "Cancelamento de venda"
 
-    origem = models.CharField("origem", max_length=10, choices=Origem.choices)
+    # Entradas aumentam o saldo; saídas diminuem.
+    ENTRADAS = (Origem.VENDA, Origem.ESTORNO_COMPRA)
+    SAIDAS = (Origem.COMPRA, Origem.ESTORNO_VENDA)
+    ESTORNOS = {Origem.COMPRA: Origem.ESTORNO_COMPRA, Origem.VENDA: Origem.ESTORNO_VENDA}
+
+    origem = models.CharField("origem", max_length=20, choices=Origem.choices)
     # Identificador da compra ou da venda que originou o lançamento.
     origem_id = models.PositiveBigIntegerField("identificador da origem")
     descricao = models.CharField("descrição", max_length=255)
     valor = models.DecimalField("valor", max_digits=12, decimal_places=2)
-    # Custo de aquisição dos produtos vendidos (somente vendas), usado no lucro bruto.
+    # Custo de aquisição dos produtos vendidos (vendas e seus estornos), usado no lucro bruto.
     custo = models.DecimalField(
         "custo dos produtos vendidos", max_digits=12, decimal_places=2, default=Decimal("0")
     )
@@ -50,7 +59,7 @@ class MovimentacaoCaixa(models.Model):
                 violation_error_message="O custo não pode ser negativo.",
             ),
             models.CheckConstraint(
-                condition=Q(origem="VENDA") | Q(custo=0),
+                condition=Q(origem__in=["VENDA", "ESTORNO_VENDA"]) | Q(custo=0),
                 name="caixa_custo_somente_em_vendas",
                 violation_error_message="O custo dos produtos vendidos só se aplica a vendas.",
             ),
@@ -61,11 +70,24 @@ class MovimentacaoCaixa(models.Model):
 
     @property
     def eh_entrada(self):
-        return self.origem == self.Origem.VENDA
+        return self.origem in self.ENTRADAS
+
+    @property
+    def eh_estorno(self):
+        return self.origem in self.ESTORNOS.values()
+
+    @property
+    def tem_custo(self):
+        return self.origem in (self.Origem.VENDA, self.Origem.ESTORNO_VENDA)
 
     @property
     def lucro_bruto(self):
-        return self.valor - self.custo if self.eh_entrada else None
+        """Lucro bruto da venda; no estorno de venda, o mesmo valor com sinal negativo."""
+        if self.origem == self.Origem.VENDA:
+            return self.valor - self.custo
+        if self.origem == self.Origem.ESTORNO_VENDA:
+            return self.custo - self.valor
+        return None
 
     def save(self, *args, **kwargs):
         if self.pk is not None:
@@ -104,18 +126,44 @@ class MovimentacaoCaixa(models.Model):
         return cls._registrar(cls.Origem.VENDA, venda, valor, custo, descricao, data)
 
     @classmethod
+    def estornar(cls, origem, referencia, descricao=None, data=None):
+        """Anula o lançamento de uma compra ou venda cancelada.
+
+        Cria um lançamento de estorno com o mesmo valor (e o mesmo custo, na
+        venda) do original, no sentido contrário. Se a operação não tinha
+        lançamento no caixa, não há o que estornar e retorna None.
+        """
+        origem_id = getattr(referencia, "pk", referencia)
+        original = cls.objects.filter(origem=origem, origem_id=origem_id).first()
+        if original is None:
+            return None
+        return cls._registrar(
+            cls.ESTORNOS[origem],
+            origem_id,
+            original.valor,
+            original.custo,
+            descricao or f"Cancelamento · {original.descricao}",
+            data,
+        )
+
+    @classmethod
     def resumo(cls, queryset=None):
         """Indicadores do caixa para os lançamentos informados (padrão: todos)."""
         queryset = cls.objects.all() if queryset is None else queryset
         zero = Decimal("0")
         totais = queryset.aggregate(
-            gasto=Sum("valor", filter=Q(origem=cls.Origem.COMPRA)),
-            faturado=Sum("valor", filter=Q(origem=cls.Origem.VENDA)),
-            custo=Sum("custo", filter=Q(origem=cls.Origem.VENDA)),
+            total_compras=Sum("valor", filter=Q(origem=cls.Origem.COMPRA)),
+            total_estorno_compras=Sum("valor", filter=Q(origem=cls.Origem.ESTORNO_COMPRA)),
+            total_vendas=Sum("valor", filter=Q(origem=cls.Origem.VENDA)),
+            total_estorno_vendas=Sum("valor", filter=Q(origem=cls.Origem.ESTORNO_VENDA)),
+            custo_vendas=Sum("custo", filter=Q(origem=cls.Origem.VENDA)),
+            custo_estorno_vendas=Sum("custo", filter=Q(origem=cls.Origem.ESTORNO_VENDA)),
         )
-        gasto = totais["gasto"] or zero
-        faturado = totais["faturado"] or zero
-        custo = totais["custo"] or zero
+        totais = {chave: valor or zero for chave, valor in totais.items()}
+        # Os estornos de cancelamentos abatem o total original.
+        gasto = totais["total_compras"] - totais["total_estorno_compras"]
+        faturado = totais["total_vendas"] - totais["total_estorno_vendas"]
+        custo = totais["custo_vendas"] - totais["custo_estorno_vendas"]
         lucro = faturado - custo
         return {
             "total_gasto_fornecedores": gasto,

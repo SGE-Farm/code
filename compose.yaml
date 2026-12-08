@@ -21,8 +21,12 @@ services:
 
   web:
     build: .
+    # Ao subir: aplica as migrações, povoa o banco se ele estiver vazio (primeira
+    # inicialização ou volume recriado) e inicia o servidor. Com dados, o povoamento é pulado.
     command: >-
       sh -c 'uv run --no-sync python manage.py migrate &&
+      uv run --no-sync python manage.py povoar --se-vazio
+      --usuarios 50 --produtos 75 --fornecedores 20 --clientes 150 &&
       exec uv run --no-sync python manage.py runserver 0.0.0.0:8000'
     ports:
       - "127.0.0.1:8000:8000"

@@ -50,10 +50,10 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'usuarios.middleware.UsuarioAtivoMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'usuarios.middleware.UsuarioAtivoMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -134,5 +134,14 @@ STATICFILES_DIRS = [
     ('assets', BASE_DIR / 'templates' / 'assets'),
 ]
 
-LOGIN_URL = '/usuarios/login/'
-LOGIN_REDIRECT_URL = '/dashboard/'
+# Autenticação e sessão: django.contrib.auth (backend padrão, username = e-mail).
+LOGIN_URL = 'usuarios_login'
+LOGIN_REDIRECT_URL = 'dashboard'
+LOGOUT_REDIRECT_URL = 'usuarios_login'
+
+# A sessão expira após este tempo sem uso (renovada a cada requisição).
+_minutos_sessao = int(os.environ.get('USUARIOS_SESSION_EXPIRATION_MINUTES', '30'))
+if _minutos_sessao <= 0:
+    raise RuntimeError('USUARIOS_SESSION_EXPIRATION_MINUTES deve ser maior que zero.')
+SESSION_COOKIE_AGE = _minutos_sessao * 60
+SESSION_SAVE_EVERY_REQUEST = True

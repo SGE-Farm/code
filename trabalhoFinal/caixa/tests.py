@@ -110,7 +110,9 @@ class TelaCaixaTests(TestCase):
         resposta = self.client.get(self.url)
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Nenhuma movimentação registrada")
-        self.assertContains(resposta, "R$ 0,00", count=5)
+        self.assertContains(resposta, "R$ 0,00", count=4)  # os quatro cards de indicadores
+        for legenda in ("Compras para abastecer o estoque", "Faturamento não é lucro", "Vendas − custo dos produtos", "Entradas (vendas) − saídas"):
+            self.assertNotContains(resposta, legenda)
 
     def test_indicadores_e_listagem(self):
         MovimentacaoCaixa.registrar_compra(1, D("1500.00"), descricao="Compra Distribuidora")

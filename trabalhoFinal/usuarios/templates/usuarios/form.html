@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block cabecalho %}{{ titulo }}{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Campos marcados com * são obrigatórios.</p>{% endblock %}
+{% block conteudo %}
+<div class="card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "core/_erros_form.html" %}
+    <h2 class="card-title mb-3">Dados pessoais</h2>
+    <div class="row">
+      <div class="col-md-8">{% include "core/_campo.html" with campo=form.nome %}</div>
+      <div class="col-md-4">{% include "core/_campo.html" with campo=form.cpf %}</div>
+      <div class="col-md-6">{% include "core/_campo.html" with campo=form.email %}</div>
+      <div class="col-md-6">
+        <div class="mb-3">
+          <span class="form-label-custom d-block">Perfil</span>
+          {% include "usuarios/_perfil.html" with eh_admin=eh_admin %}
+          <div class="form-text text-muted-green">{% if obj %}O perfil não pode ser alterado.{% else %}Cadastros e vendas. O sistema tem um único administrador.{% endif %}</div>
+        </div>
+      </div>
+    </div>
+    <h2 class="card-title mb-3 mt-2">Acesso</h2>
+    <div class="row">
+      <div class="col-md-6">{% include "core/_campo.html" with campo=form.senha %}</div>
+      <div class="col-md-6">{% include "core/_campo.html" with campo=form.confirmacao %}</div>
+    </div>
+    {% if obj %}{% url 'usuarios:detalhar' obj.pk as url_cancelar %}{% else %}{% url 'usuarios:listar' as url_cancelar %}{% endif %}
+    {% include "core/_botoes_form.html" %}
+  </form>
+</div>
+{% endblock %}

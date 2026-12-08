@@ -1,14 +1,13 @@
 from functools import wraps
 
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
-
-from usuarios.decorators import usuario_login_required
 
 from .permissoes import tem_permissao
 
 
 def exige_permissao(permissao):
-    """Exige login e retorna 403 quando o usuário não possui a permissão."""
+    """Exige login (django.contrib.auth) e retorna 403 sem a permissão."""
 
     def decorator(view_func):
         @wraps(view_func)
@@ -17,7 +16,6 @@ def exige_permissao(permissao):
                 return render(request, "403.html", status=403)
             return view_func(request, *args, **kwargs)
 
-        return usuario_login_required(_wrapped)
+        return login_required(_wrapped)
 
     return decorator
-

@@ -3,8 +3,11 @@
 Uso:
     python manage.py povoar            # banco sem produtos cadastrados
     python manage.py povoar --limpar   # apaga cadastros e movimentações antes
+    python manage.py povoar --se-vazio # povoa só se o banco estiver vazio (usado no Docker)
 
-Usuários: <nome>@gmail.com, todos com a senha "admin" (ex.: daniel@gmail.com).
+Usuários: um único administrador, admin@sgfarm.com, e funcionários
+<nome>@gmail.com (ex.: carlos@gmail.com), todos com a senha "admin". Outros
+perfis de Admin que existirem são removidos (com --limpar, que apaga o histórico deles).
 
 As compras e vendas são registradas pelos métodos de negócio
 (`Compra.registrarCompra` e `Venda.registrarVenda`), dia a dia, nos últimos
@@ -28,20 +31,22 @@ from compras.models import Compra, ItemCompra
 from fornecedores.models import Fornecedor
 from produtos.models import Categoria, Produto
 from usuarios.models import Admin, Funcionario
+from usuarios.permissions import EMAIL_ADMIN, SENHA_ADMIN_PADRAO
 from vendas.models import ItemVenda, Venda
 
 SENHA = "admin"
 CENTAVO = Decimal("0.01")
 
-# (perfil, nome, ativo). O e-mail é <primeiro nome>@gmail.com.
+# Funcionários fixos: (nome, ativo). O e-mail é <primeiro nome>@gmail.com.
+# O administrador é único (EMAIL_ADMIN) e não entra nesta lista.
 USUARIOS = (
-    (Admin, "Daniel Oliveira", True),
-    (Admin, "Mariana Costa", True),
-    (Funcionario, "Carlos Souza", True),
-    (Funcionario, "Juliana Santos", True),
-    (Funcionario, "Rafael Lima", True),
-    (Funcionario, "Beatriz Almeida", True),
-    (Funcionario, "Lucas Pereira", False),
+    ("Daniel Oliveira", True),
+    ("Mariana Costa", True),
+    ("Carlos Souza", True),
+    ("Juliana Santos", True),
+    ("Rafael Lima", True),
+    ("Beatriz Almeida", True),
+    ("Lucas Pereira", False),
 )
 
 CATEGORIAS = {
@@ -206,10 +211,18 @@ class Command(BaseCommand):
             action="store_true",
             help="Apaga produtos, categorias, fornecedores, clientes, compras, vendas e caixa antes.",
         )
+        parser.add_argument(
+            "--se-vazio",
+            action="store_true",
+            help="Povoa somente se o banco ainda não tiver produtos nem vendas; senão, não faz nada.",
+        )
         parser.add_argument("--dias", type=int, default=180, help="Dias de movimentação (padrão: 180).")
         parser.add_argument("--clientes", type=int, default=80, help="Clientes cadastrados (padrão: 80).")
         parser.add_argument(
-            "--usuarios", type=int, default=len(USUARIOS), help=f"Usuários (padrão: {len(USUARIOS)})."
+            "--usuarios",
+            type=int,
+            default=len(USUARIOS),
+            help=f"Funcionários, além do administrador único (padrão: {len(USUARIOS)}).",
         )
         parser.add_argument(
             "--produtos", type=int, default=len(PRODUTOS), help=f"Produtos (padrão: {len(PRODUTOS)})."
@@ -223,12 +236,22 @@ class Command(BaseCommand):
         parser.add_argument("--semente", type=int, default=2026, help="Semente aleatória (padrão: 2026).")
 
     def handle(self, *args, **opcoes):
+        tem_dados = Produto.objects.exists() or Venda.objects.exists()
+        if opcoes["se_vazio"]:
+            # Na inicialização automática, nunca impede o servidor de subir.
+            if tem_dados:
+                self.stdout.write("Banco já povoado: nada a fazer.")
+                return
+            if not settings.DEBUG:
+                self.stdout.write("DEBUG=False: povoamento automático ignorado.")
+                return
+            opcoes["limpar"] = False
         if not settings.DEBUG:
             raise CommandError("Este comando só pode ser executado com DEBUG=True.")
         for opcao in ("dias", "clientes", "usuarios", "produtos", "fornecedores"):
             if opcoes[opcao] < 1:
                 raise CommandError(f"Informe --{opcao} maior que zero.")
-        if not opcoes["limpar"] and (Produto.objects.exists() or Venda.objects.exists()):
+        if not opcoes["limpar"] and tem_dados:
             raise CommandError(
                 "O banco já tem cadastros. Use --limpar para apagá-los e povoar novamente."
             )
@@ -237,7 +260,8 @@ class Command(BaseCommand):
         with transaction.atomic():
             if opcoes["limpar"]:
                 self._limpar()
-            self.usuarios = self._usuarios(opcoes["usuarios"])
+            self.admin = self._admin_unico()
+            self.usuarios = [self.admin] + self._usuarios(opcoes["usuarios"])
             self.categorias = self._categorias()
             self.fornecedores = self._fornecedores(opcoes["fornecedores"])
             self.produtos = self._produtos(opcoes["produtos"])
@@ -252,7 +276,9 @@ class Command(BaseCommand):
             f"{len(self.clientes)} clientes\n"
             f"  {compras} compras · {vendas} vendas ({canceladas} canceladas) em {opcoes['dias']} dias"
         )
-        self.stdout.write("  Acesso: daniel@gmail.com (Admin) ou carlos@gmail.com (Funcionário), senha: admin")
+        self.stdout.write(
+            f"  Acesso: {EMAIL_ADMIN} (único Admin) ou carlos@gmail.com (Funcionário), senha: admin"
+        )
 
     # Cadastros -----------------------------------------------------------------
 
@@ -268,12 +294,29 @@ class Command(BaseCommand):
         Cliente.objects.all().delete()
         self.stdout.write("Cadastros e movimentações anteriores apagados.")
 
+    def _admin_unico(self):
+        """Garante o administrador único e remove qualquer outro perfil de Admin."""
+        outros = Admin.objects.exclude(email=EMAIL_ADMIN)
+        if Venda.objects.filter(usuario__in=outros).exists() or Compra.objects.filter(usuario__in=outros).exists():
+            raise CommandError(
+                "Há outros administradores com vendas ou compras registradas. Use --limpar para recriar os dados."
+            )
+        removidos = [a.email for a in outros]
+        outros.delete()  # apaga também o registro em Usuario (herança multi-tabela)
+        if removidos:
+            self.stdout.write(f"Perfis de Admin removidos: {', '.join(removidos)}.")
+        admin = Admin.objects.filter(email=EMAIL_ADMIN).first() or Admin(
+            email=EMAIL_ADMIN, nome="Administrador", cpf=gerar_cpf(self.rng)
+        )
+        admin.status = True
+        admin.senha = SENHA_ADMIN_PADRAO  # Usuario.save() guarda somente o hash
+        admin.save()
+        return admin
+
     def _lista_usuarios(self, quantidade):
-        """Os usuários fixos e, se pedido, outros gerados (um Admin a cada dez, alguns inativos)."""
-        lista = [
-            (perfil, nome, ativo, _sem_acento(nome.split()[0])) for perfil, nome, ativo in USUARIOS[:quantidade]
-        ]
-        usados = {apelido for *_, apelido in lista}
+        """Os funcionários fixos e, se pedido, outros gerados (alguns inativos)."""
+        lista = [(nome, ativo, _sem_acento(nome.split()[0])) for nome, ativo in USUARIOS[:quantidade]]
+        usados = {apelido for *_, apelido in lista} | {EMAIL_ADMIN.split("@")[0]}
         while len(lista) < quantidade:
             prenome, sobrenome = self.rng.choice(PRENOMES), self.rng.choice(SOBRENOMES)
             for apelido in (_sem_acento(prenome), _sem_acento(prenome + sobrenome)):
@@ -282,15 +325,14 @@ class Command(BaseCommand):
             else:
                 continue
             usados.add(apelido)
-            perfil = Admin if len(lista) % 10 == 0 else Funcionario
-            lista.append((perfil, f"{prenome} {sobrenome}", self.rng.random() > 0.1, apelido))
+            lista.append((f"{prenome} {sobrenome}", self.rng.random() > 0.1, apelido))
         return lista
 
     def _usuarios(self, quantidade):
         usuarios = []
-        for perfil, nome, ativo, apelido in self._lista_usuarios(quantidade):
+        for nome, ativo, apelido in self._lista_usuarios(quantidade):
             email = f"{apelido}@gmail.com"
-            usuario = perfil.objects.filter(email=email).first() or perfil(email=email)
+            usuario = Funcionario.objects.filter(email=email).first() or Funcionario(email=email)
             usuario.nome = nome
             usuario.status = ativo
             usuario.senha = SENHA  # Usuario.save() guarda somente o hash
@@ -450,10 +492,8 @@ class Command(BaseCommand):
 
     def _movimentar(self, dias):
         self.ativos = [u for u in self.usuarios if u.status]
-        # Compras são exclusivas do Admin; as vendas são feitas por qualquer usuário ativo.
-        self.compradores = [u for u in self.ativos if isinstance(u, Admin)]
-        if not self.compradores:
-            raise CommandError("É preciso ao menos um Admin ativo para registrar as compras.")
+        # Compras são exclusivas do administrador único; as vendas, de qualquer usuário ativo.
+        self.compradores = [self.admin]
         hoje = timezone.localdate()
         inicio = hoje - timedelta(days=dias)
         por_fornecedor = {}
@@ -486,7 +526,8 @@ class Command(BaseCommand):
 
         canceladas = 0
         for venda in self.rng.sample(vendas, k=len(vendas) // 40):
-            venda.cancelar()
+            venda.cancelar()  # devolve o estoque e estorna o caixa
+            self._lancar_no_caixa_em(MovimentacaoCaixa.Origem.ESTORNO_VENDA, venda, venda.data)
             canceladas += 1
         return len(compras), len(vendas), canceladas
 

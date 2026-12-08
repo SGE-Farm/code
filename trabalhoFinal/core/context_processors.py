@@ -8,7 +8,7 @@ def permissoes(request):
 
     Apenas para a interface: a autorização é sempre verificada nas views.
     """
-    if getattr(request, "usuario", None) is None:
+    if not getattr(request, "user", None) or not request.user.is_authenticated:
         return {"permissoes": {}}
     return {"permissoes": {p.name: tem_permissao(request, p) for p in Permissao}}
 

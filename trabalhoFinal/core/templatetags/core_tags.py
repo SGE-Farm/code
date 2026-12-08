@@ -36,6 +36,7 @@ SECOES = {
     "compras": ("Compras", "compras:listar"),
     "vendas": ("Vendas", "vendas:listar"),
     "caixa": ("Caixa", "caixa:listar"),
+    "usuarios": ("Usuários", "usuarios:listar"),
 }
 
 
