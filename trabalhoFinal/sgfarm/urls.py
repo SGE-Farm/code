@@ -30,6 +30,7 @@ urlpatterns = [
     path('clientes/', include('clientes.urls')),
     path('compras/', include('compras.urls')),
     path('vendas/', include('vendas.urls')),
+    path('caixa/', include('caixa.urls')),
     path('page-login.html', usuarios_views.login, name='legacy_page_login'),
     path('index.html', views.dashboard, name='legacy_index_html'),
     path('tables-basic.html', views.tables_basic, name='legacy_tables_basic_html'),

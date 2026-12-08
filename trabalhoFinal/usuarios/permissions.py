@@ -8,6 +8,7 @@ class Permissao(StrEnum):
     CADASTRAR = "CADASTRAR"
     CONSULTAR = "CONSULTAR"
     INATIVAR = "INATIVAR"
+    CONSULTAR_CAIXA = "CONSULTAR_CAIXA"
 
 
 # Para adicionar uma nova permissão, declare no enum Permissao e inclua no
@@ -21,6 +22,7 @@ PERMISSOES_ADMIN = frozenset({
     Permissao.CADASTRAR,
     Permissao.CONSULTAR,
     Permissao.INATIVAR,
+    Permissao.CONSULTAR_CAIXA,
 })
 
 PERMISSOES_FUNCIONARIO = frozenset({
