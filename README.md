@@ -9,8 +9,8 @@ O diagrama de classes está em [docs/diagrama-classes.png](docs/diagrama-classes
 | Integrante | Responsabilidade |
 | --- | --- |
 | Jeovana Miranda Souza | Produtos, categorias, fornecedores e estoque |
-| _a completar_ | Clientes, compras e vendas |
-| _a completar_ | Usuários e permissões |
+| Daniel Oliveira | Clientes, compras e vendas |
+| Lívia Alkimim dos Santos | Usuários e permissões |
 
 ## Módulos
 
