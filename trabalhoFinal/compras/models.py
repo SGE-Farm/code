@@ -43,8 +43,21 @@ class Compra(models.Model):
         super().clean()
         if self.data and self.data > timezone.localdate():
             raise ValidationError({"data": "A data da compra não pode ser futura."})
+        if self._state.adding and self.usuario_id and not self.usuario_pode_comprar(self.usuario_id):
+            raise ValidationError({"usuario": "Somente administradores ativos podem registrar compras."})
         if self._state.adding and self.fornecedor_id and not self.fornecedor.status:
             raise ValidationError({"fornecedor": "Não é possível comprar de um fornecedor inativo."})
+
+    @staticmethod
+    def usuario_pode_comprar(usuario_id):
+        """Regra de domínio: só o Admin ativo compra de fornecedores.
+
+        Consulta o perfil pelo id porque o usuário da sessão chega como a classe
+        base `Usuario`, sem indicar se é Admin ou Funcionário.
+        """
+        from usuarios.models import Admin
+
+        return Admin.objects.filter(pk=usuario_id, status=True).exists()
 
     @classmethod
     def registrarCompra(cls, usuario, fornecedor, data, itens):

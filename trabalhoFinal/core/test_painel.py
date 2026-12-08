@@ -21,12 +21,19 @@ class DashboardTests(TestCase):
         self.assertTrue(resposta["Location"].startswith(reverse("usuarios_login")))
 
     def test_sem_dados_exibe_estados_vazios_e_nenhum_dado_ficticio(self):
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.client.get(self.url)
         self.assertEqual(resposta.status_code, 200)
         self.assertContains(resposta, "Nenhuma compra ou venda confirmada no período.")
         self.assertContains(resposta, "Nenhuma venda confirmada nos últimos 30 dias.")
         self.assertContains(resposta, "Nenhuma compra ou venda registrada.")
+        self.client.logout()
+        logar(self.client, self.funcionario)
+        resposta = self.client.get(self.url)
+        self.assertContains(resposta, "Nenhuma venda confirmada no período.")
+        self.assertContains(resposta, "Nenhuma venda registrada.")
+        self.assertNotContains(resposta, "/compras/")
+        self.assertNotContains(resposta, "Nova compra")
         self.assertNotContains(resposta, "grafico-movimentacoes")
         for demo in ("Spotify", "$196.000", "Total Return", "Notifications", "tables-basic"):
             self.assertNotContains(resposta, demo)
@@ -39,20 +46,29 @@ class DashboardTests(TestCase):
             [ItemCompra(produto=produto, quantidade=20, valor_unitario=D("4.00"))],
         )
         Venda.registrarVenda(self.admin, criar_cliente(), None, [ItemVenda(produto=produto, quantidade=3)])
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.client.get(self.url)
         contexto = resposta.context
         self.assertEqual(contexto["vendas_hoje"], 1)
-        self.assertEqual(contexto["vendas_hoje_total"], D("30.00"))
-        self.assertEqual(contexto["vendas_mes_total"], D("30.00"))
+        # R$ 30,00 com 5% de desconto de cliente cadastrado.
+        self.assertEqual(contexto["vendas_hoje_total"], D("28.50"))
+        self.assertEqual(contexto["vendas_mes_total"], D("28.50"))
         self.assertEqual(contexto["total_baixo"], 1)
         self.assertEqual([p.pk for p in contexto["estoque_baixo"]], [baixo.pk])
         self.assertEqual(contexto["mais_vendidos"][0]["quantidade"], 3)
-        self.assertEqual(contexto["grafico"]["vendas"][-1], 30.0)
+        self.assertEqual(contexto["grafico"]["vendas"][-1], 28.5)
         self.assertEqual(contexto["grafico"]["compras"][-1], 80.0)
         self.assertEqual(len(contexto["ultimas"]), 2)
-        self.assertContains(resposta, "R$ 30,00")
+        self.assertContains(resposta, "R$ 28,50")
         self.assertContains(resposta, 'id="grafico-movimentacoes"')
+        # O funcionário vê os mesmos indicadores de venda, sem nenhum dado de compras.
+        self.client.logout()
+        logar(self.client, self.funcionario)
+        resposta = self.client.get(self.url)
+        self.assertEqual(resposta.context["vendas_hoje_total"], D("28.50"))
+        self.assertNotIn("compras", resposta.context["grafico"])
+        self.assertEqual([m["tipo"] for m in resposta.context["ultimas"]], ["venda"])
+        self.assertNotContains(resposta, "/compras/")
 
     def test_venda_cancelada_nao_entra_nos_totais(self):
         produto = criar_produto(quantidade=10)
@@ -89,8 +105,16 @@ class NavegacaoLayoutTests(TestCase):
     def test_atalhos_de_cadastro_respeitam_permissoes(self):
         logar(self.client, self.funcionario)
         resposta = self.client.get(reverse("produtos:listar"))
-        for rota in ("vendas:registrar", "compras:registrar", "produtos:cadastrar", "clientes:cadastrar"):
+        for rota in ("vendas:registrar", "produtos:cadastrar", "clientes:cadastrar"):
             self.assertContains(resposta, reverse(rota))
+        # Compras são exclusivas do Admin: nem menu, nem ação rápida.
+        self.assertNotContains(resposta, reverse("compras:registrar"))
+        self.assertNotContains(resposta, reverse("compras:listar"))
+        self.client.logout()
+        logar(self.client, self.admin)
+        resposta = self.client.get(reverse("produtos:listar"))
+        self.assertContains(resposta, reverse("compras:registrar"))
+        self.assertContains(resposta, reverse("compras:listar"))
         self.assertContains(resposta, 'aria-current="page">Produtos')
 
     def test_breadcrumb_no_detalhe_aponta_para_a_listagem(self):

@@ -25,8 +25,9 @@ PERMISSOES_ADMIN = frozenset({
     Permissao.CONSULTAR_CAIXA,
 })
 
+# O funcionário atende no balcão: cadastra e realiza vendas, mas não compra de
+# fornecedores. O módulo de compras (registrar e consultar) é exclusivo do Admin.
 PERMISSOES_FUNCIONARIO = frozenset({
-    Permissao.REGISTRAR_COMPRA,
     Permissao.CADASTRAR,
     Permissao.CONSULTAR,
 })

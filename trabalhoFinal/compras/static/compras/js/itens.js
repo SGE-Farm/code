@@ -1,6 +1,7 @@
 // Linhas de itens das telas de compra e venda (formset do Django).
 // Adiciona linhas a partir do <template>, remove marcando DELETE e recalcula
-// subtotais e total. Na venda, preço e saldo vêm de #produtos-dados.
+// subtotais e total. Na venda, preço e saldo vêm de #produtos-dados, e o
+// desconto de cliente cadastrado (data-desconto) vale quando há cliente.
 (function () {
   const tabela = document.querySelector("[data-formset]");
   if (!tabela) return;
@@ -38,13 +39,27 @@
     escrever(linha, ".js-subtotal", quantidade * unitario ? moeda(quantidade * unitario) : "—");
   }
 
+  const percentualDesconto = parseFloat(tabela.dataset.desconto) || 0;
+  const clienteEl = document.getElementById("id_cliente");
+  const subtotalEl = document.getElementById("itens-subtotal");
+  const descontoEl = document.getElementById("itens-desconto");
+
   function atualizarTotal() {
     let total = 0;
     corpo.querySelectorAll(".linha-item:not([hidden])").forEach((linha) => {
       total += parseFloat(linha.dataset.subtotal) || 0;
     });
+    if (subtotalEl) subtotalEl.textContent = total ? moeda(total) : "—";
+    if (descontoEl) {
+      const comCliente = clienteEl && /^\d+$/.test(clienteEl.value);
+      const desconto = comCliente ? Math.round(total * percentualDesconto) / 100 : 0;
+      descontoEl.textContent = comCliente ? (desconto ? `− ${moeda(desconto)}` : "—") : "Consumidor final: sem desconto";
+      total -= desconto;
+    }
     if (totalEl) totalEl.textContent = total ? moeda(total) : "—";
   }
+
+  if (clienteEl) clienteEl.addEventListener("change", atualizarTotal);
 
   corpo.addEventListener("input", (evento) => {
     const linha = evento.target.closest(".linha-item");

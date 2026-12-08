@@ -1,5 +1,14 @@
-{% comment %}Botões padrão de formulário. Espera `url_cancelar` e, opcionalmente, `rotulo_salvar`.{% endcomment %}
+{% load core_tags %}
+{% comment %}
+Botões padrão de formulário. Espera `url_cancelar` e, opcionalmente, `rotulo_salvar`.
+No cadastro rápido (?next=), mantém a tela de origem para voltar a ela ao salvar ou cancelar.
+{% endcomment %}
+{% url_retorno as retorno %}
+{% if retorno %}
+<input type="hidden" name="next" value="{{ retorno }}">
+<p class="text-muted-green small mb-2"><i class="bi bi-arrow-return-left"></i> Ao salvar, você volta para a tela anterior com o novo registro já selecionado.</p>
+{% endif %}
 <div class="d-flex gap-2 flex-wrap pt-2">
   <button type="submit" class="btn-custom btn-custom-primary"><i class="bi bi-check-lg"></i> {{ rotulo_salvar|default:"Salvar" }}</button>
-  <a href="{{ url_cancelar }}" class="btn-custom btn-custom-light">Cancelar</a>
+  <a href="{% firstof retorno url_cancelar %}" class="btn-custom btn-custom-light">{% if retorno %}Voltar sem cadastrar{% else %}Cancelar{% endif %}</a>
 </div>

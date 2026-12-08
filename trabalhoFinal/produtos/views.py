@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from core.acoes import confirmar_acao
+from core.cadastro_rapido import atalhos_cadastro, redirecionar_apos_cadastro
 from core.decorators import exige_permissao
 from core.listagem import SITUACOES, filtrar_situacao, paginar, pesquisar
 from fornecedores.models import Fornecedor
@@ -59,9 +60,17 @@ def cadastrar(request):
                 form.add_error(None, erro.messages)
             else:
                 messages.success(request, f"Produto “{produto.nome}” cadastrado com sucesso.")
-                return redirect("produtos:detalhar", pk=produto.pk)
+                return redirecionar_apos_cadastro(request, produto, "produtos:detalhar")
         messages.error(request, "Não foi possível cadastrar o produto. Verifique os campos.")
-    return render(request, "produtos/form.html", {"form": form, "titulo": "Novo produto"})
+    return render(
+        request,
+        "produtos/form.html",
+        {
+            "form": form,
+            "titulo": "Novo produto",
+            "atalhos_cadastro": atalhos_cadastro(request, "categoria", "fornecedor"),
+        },
+    )
 
 
 @require_http_methods(["GET"])

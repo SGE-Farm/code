@@ -2,7 +2,7 @@
 {% load static %}
 {% block titulo %}Nova venda{% endblock %}
 {% block cabecalho %}Nova venda{% endblock %}
-{% block subtitulo %}<p class="page-subtitle">O valor unitário é o preço de venda atual do produto. As quantidades vendidas são retiradas do estoque ao registrar.</p>{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Venda no balcão. O valor unitário é o preço de venda atual do produto; clientes cadastrados recebem {{ percentual_desconto|floatformat:0 }}% de desconto. As quantidades vendidas são retiradas do estoque ao registrar.</p>{% endblock %}
 {% block conteudo %}
 <form method="post" novalidate>
   {% csrf_token %}
@@ -27,12 +27,14 @@
       {% endfor %}
     </div>
     <div class="table-responsive">
-      <table class="table-custom table-itens" data-formset="{{ formset.prefix }}">
+      <table class="table-custom table-itens" data-formset="{{ formset.prefix }}" data-desconto="{{ percentual_desconto|stringformat:'s' }}">
         <thead><tr><th>Produto *</th><th class="text-end">Preço</th><th class="text-end">Saldo</th><th>Quantidade *</th><th class="text-end">Subtotal</th><th class="text-end"><span class="visually-hidden">Ações</span></th></tr></thead>
         <tbody>
           {% for item in formset %}{% include "vendas/_linha_item.html" %}{% endfor %}
         </tbody>
         <tfoot>
+          <tr><th colspan="4" class="text-end">Subtotal</th><td class="text-end" id="itens-subtotal">—</td><td></td></tr>
+          <tr><th colspan="4" class="text-end">Desconto de cliente cadastrado ({{ percentual_desconto|floatformat:0 }}%)</th><td class="text-end text-success" id="itens-desconto">—</td><td></td></tr>
           <tr><th colspan="4" class="text-end">Total</th><td class="text-end table-amount" id="itens-total">—</td><td></td></tr>
         </tfoot>
       </table>

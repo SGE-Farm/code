@@ -136,7 +136,7 @@ class VendaTelasTests(TestCase):
         logar(self.client, self.admin)
         resposta = self.client.get(reverse("clientes:detalhar", args=[self.cliente.pk]))
         self.assertContains(resposta, reverse("vendas:detalhar", args=[venda.pk]))
-        self.assertContains(resposta, "R$ 39,60")
+        self.assertContains(resposta, "R$ 37,62")  # R$ 39,60 com 5% de desconto
         resposta = self.client.post(reverse("clientes:excluir", args=[self.cliente.pk]), follow=True)
         self.assertContains(resposta, "Inative o registro")
         self.assertTrue(Cliente.objects.filter(pk=self.cliente.pk).exists())
@@ -146,11 +146,11 @@ class FluxoCompletoTests(TestCase):
     """Compra de 20 sobe o saldo, venda de 3 baixa, venda acima do saldo é recusada."""
 
     def test_fluxo_pelas_telas(self):
-        _, funcionario = criar_usuarios()
+        admin, funcionario = criar_usuarios()
         produto = criar_produto(quantidade=0)
         cliente = criar_cliente()
         hoje = timezone.localdate().isoformat()
-        logar(self.client, funcionario)
+        logar(self.client, admin)  # a compra é feita pelo Admin
 
         self.client.post(
             reverse("compras:registrar"),
@@ -163,6 +163,8 @@ class FluxoCompletoTests(TestCase):
         )
         produto.refresh_from_db()
         self.assertEqual(produto.quantidade_estoque, 20)
+        self.client.logout()
+        logar(self.client, funcionario)  # e a venda, pelo funcionário no balcão
 
         venda = dados_formset("itens", [{"produto": produto.pk, "quantidade": "3"}], cliente=cliente.pk, data=hoje)
         self.client.post(reverse("vendas:registrar"), venda)

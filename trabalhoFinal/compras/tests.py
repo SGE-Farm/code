@@ -1,7 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal as D
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
@@ -24,9 +24,31 @@ class RegistrarCompraTests(TestCase):
         self.paracetamol = criar_produto(quantidade=5, nome="Paracetamol", codigo="0789100000002")
 
     def registrar(self, itens, **extra):
-        dados = {"usuario": self.funcionario, "fornecedor": self.fornecedor, "data": None, "itens": itens}
+        dados = {"usuario": self.admin, "fornecedor": self.fornecedor, "data": None, "itens": itens}
         dados.update(extra)
         return Compra.registrarCompra(**dados)
+
+    def test_funcionario_nao_registra_compra(self):
+        with self.assertRaises(ValidationError) as ctx:
+            self.registrar([item(self.dipirona, 10, "2.50")], usuario=self.funcionario)
+        self.assertIn("usuario", ctx.exception.message_dict)
+        self.assertFalse(Compra.objects.exists())
+        self.dipirona.refresh_from_db()
+        self.assertEqual(self.dipirona.quantidade_estoque, 0)
+
+    def test_admin_inativo_nao_registra_compra(self):
+        self.admin.inativar()
+        with self.assertRaises(ValidationError):
+            self.registrar([item(self.dipirona, 10, "2.50")])
+        self.assertFalse(Compra.objects.exists())
+
+    def test_metodo_de_usuario_registrar_compra(self):
+        compra = self.admin.registrarCompra(self.fornecedor, None, [item(self.dipirona, 2, "1.00")])
+        self.assertEqual(compra.usuario.pk, self.admin.pk)
+        self.assertFalse(hasattr(self.funcionario, "registrarCompra"))
+        self.admin.status = False
+        with self.assertRaises(PermissionDenied):
+            self.admin.registrarCompra(self.fornecedor, None, [item(self.dipirona, 2, "1.00")])
 
     def test_total_e_estoques_somados(self):
         compra = self.registrar([item(self.dipirona, 10, "2.50"), item(self.paracetamol, 4, "1.25")])
@@ -115,10 +137,10 @@ class RegistrarCompraTests(TestCase):
 
 class CancelarCompraTests(TestCase):
     def setUp(self):
-        _, self.funcionario = criar_usuarios()
+        self.admin, _ = criar_usuarios()
         self.produto = criar_produto(quantidade=0)
         self.compra = Compra.registrarCompra(
-            self.funcionario, self.produto.fornecedor, None, [item(self.produto, 10, "2.00")]
+            self.admin, self.produto.fornecedor, None, [item(self.produto, 10, "2.00")]
         )
 
     def test_cancelar_desfaz_estoque(self):

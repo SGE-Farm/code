@@ -20,7 +20,7 @@ def item(produto, quantidade):
 
 class RegistrarVendaTests(TestCase):
     def setUp(self):
-        _, self.funcionario = criar_usuarios()
+        self.admin, self.funcionario = criar_usuarios()
         self.cliente = criar_cliente()
         self.dipirona = criar_produto(quantidade=10, preco_venda=D("9.90"))
         self.paracetamol = criar_produto(
@@ -41,8 +41,23 @@ class RegistrarVendaTests(TestCase):
         venda = self.registrar([item(self.dipirona, 3), item(self.paracetamol, 2)])
         self.assertTrue(venda.status)
         self.assertEqual([i.valor_unitario for i in venda.itens.all()], [D("9.90"), D("5.00")])
-        self.assertEqual(venda.calcularTotal(), D("39.70"))
+        # Cliente cadastrado: 5% sobre R$ 39,70 = R$ 1,99 (arredondamento comercial).
+        self.assertEqual(venda.percentual_desconto, D("5.00"))
+        self.assertEqual(venda.calcularSubtotal(), D("39.70"))
+        self.assertEqual(venda.calcularDesconto(), D("1.99"))
+        self.assertEqual(venda.calcularTotal(), D("37.71"))
         self.assertEqual(self.estoques(), (7, 0))
+
+    def test_consumidor_final_sem_cliente_paga_preco_cheio(self):
+        venda = self.registrar([item(self.dipirona, 3), item(self.paracetamol, 2)], cliente=None)
+        self.assertTrue(venda.status)
+        self.assertIsNone(venda.cliente)
+        self.assertEqual(venda.nome_cliente, "Consumidor final")
+        self.assertEqual(venda.percentual_desconto, D("0.00"))
+        self.assertEqual(venda.calcularTotal(), D("39.70"))
+        lancamento = MovimentacaoCaixa.objects.get(origem=MovimentacaoCaixa.Origem.VENDA)
+        self.assertEqual(lancamento.valor, D("39.70"))
+        self.assertIn("Consumidor final", lancamento.descricao)
 
     def test_valor_unitario_informado_e_ignorado(self):
         venda = self.registrar([ItemVenda(produto=self.dipirona, quantidade=1, valor_unitario=D("0.01"))])
@@ -94,11 +109,11 @@ class RegistrarVendaTests(TestCase):
         self.dipirona.inativar()
         venda = Venda.objects.get(pk=venda.pk)
         self.assertEqual(venda.itens.get().valor_unitario, D("9.90"))
-        self.assertEqual(venda.calcularTotal(), D("19.80"))
+        self.assertEqual(venda.calcularTotal(), D("18.81"))  # R$ 19,80 com 5% de desconto
 
     def test_venda_lancada_no_caixa_com_custo_medio(self):
         Compra.registrarCompra(
-            self.funcionario,
+            self.admin,
             self.dipirona.fornecedor,
             None,
             [ItemCompra(produto=self.dipirona, quantidade=10, valor_unitario=D("4.00"))],
@@ -106,7 +121,7 @@ class RegistrarVendaTests(TestCase):
         venda = self.registrar([item(self.dipirona, 3)])
         lancamento = MovimentacaoCaixa.objects.get(origem=MovimentacaoCaixa.Origem.VENDA)
         self.assertEqual(lancamento.origem_id, venda.pk)
-        self.assertEqual(lancamento.valor, D("29.70"))
+        self.assertEqual(lancamento.valor, D("28.21"))  # R$ 29,70 com 5% de desconto
         self.assertEqual(lancamento.custo, D("12.00"))
 
 

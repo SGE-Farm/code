@@ -40,11 +40,12 @@
     </div>
   </div>
 </div>
+{% if permissoes.REGISTRAR_COMPRA %}
 {% with compras=fornecedor.listarCompras %}
 <div class="table-card-custom">
   <div class="table-card-titulo">
     <h2 class="card-title">Compras deste fornecedor ({{ compras|length }})</h2>
-    {% if permissoes.REGISTRAR_COMPRA and fornecedor.status %}<a href="{% url 'compras:registrar' %}" class="btn-custom btn-custom-light btn-custom-sm"><i class="bi bi-plus-lg"></i> Nova compra</a>{% endif %}
+    {% if fornecedor.status %}<a href="{% url 'compras:registrar' %}" class="btn-custom btn-custom-light btn-custom-sm"><i class="bi bi-plus-lg"></i> Nova compra</a>{% endif %}
   </div>
   <div class="table-responsive mt-3">
     <table class="table-custom">
@@ -66,4 +67,5 @@
   </div>
 </div>
 {% endwith %}
+{% endif %}
 {% endblock %}

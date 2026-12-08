@@ -115,3 +115,32 @@
 }
 .alert-green-card .alert-green-text,
 .alert-green-card .alert-green-link { padding-right: 3.5rem; }
+
+/* Identidade visual (logos em assets/images, gerados a partir de usuarios/logos) */
+.sidebar-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-md, 0.75rem);
+    background-color: #FFFFFF;  /* o azul do símbolo não contrasta com o verde da sidebar */
+    transition: transform 0.3s ease;
+}
+.sidebar-brand-logo img { width: 1.75rem; height: 1.75rem; }
+.sidebar-brand:hover .sidebar-brand-logo { transform: scale(1.06); }
+body.sidebar-minimized .sidebar-brand .sidebar-brand-logo { display: inline-flex !important; }
+
+.login-brand-logo {
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+}
+
+.error-title-huge .error-logo {
+    height: 0.8em;
+    width: auto;
+    margin: 0 0.05em;
+    vertical-align: baseline;
+}

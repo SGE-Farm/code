@@ -6,7 +6,7 @@ from compras.forms import BaseItensFormSet, FiltroMovimentacaoForm, campo_data, 
 from core.forms import FormBase
 from produtos.models import Produto
 
-from .models import ItemVenda, Venda
+from .models import DESCONTO_CLIENTE_CADASTRADO, ItemVenda, Venda
 
 
 class VendaForm(FormBase):
@@ -19,7 +19,11 @@ class VendaForm(FormBase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["cliente"].queryset = Cliente.objects.filter(status=True)
-        self.fields["cliente"].empty_label = "Selecione o cliente"
+        self.fields["cliente"].required = False
+        self.fields["cliente"].empty_label = "Consumidor final (sem cadastro)"
+        self.fields["cliente"].help_text = (
+            f"Opcional. Clientes cadastrados recebem {DESCONTO_CLIENTE_CADASTRADO:.0f}% de desconto."
+        )
         self.fields["cliente"].error_messages["invalid_choice"] = "Selecione um cliente ativo."
         self.fields["data"].initial = timezone.localdate
         self.fields["data"].widget.attrs["max"] = timezone.localdate().isoformat()
@@ -59,6 +63,26 @@ class FiltroVendaForm(FiltroMovimentacaoForm):
         empty_label="Todos",
         widget=forms.Select(attrs={"class": "form-select-custom"}),
     )
+    TIPOS = (
+        ("", "Todas"),
+        ("cadastrados", "Clientes cadastrados"),
+        ("consumidor", "Consumidor final"),
+    )
+    tipo = forms.ChoiceField(
+        label="Venda para",
+        choices=TIPOS,
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select-custom"}),
+    )
     campo_pessoa = "cliente"
 
-    field_order = ["cliente", "data_inicio", "data_fim", "situacao"]
+    field_order = ["tipo", "cliente", "data_inicio", "data_fim", "situacao"]
+
+    def filtrar(self, queryset):
+        queryset = super().filtrar(queryset)
+        tipo = self.cleaned_data.get("tipo") if self.is_bound and self.is_valid() else ""
+        if tipo == "cadastrados":
+            queryset = queryset.filter(cliente__isnull=False)
+        elif tipo == "consumidor":
+            queryset = queryset.filter(cliente__isnull=True)
+        return queryset

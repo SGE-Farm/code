@@ -1,7 +1,7 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import Sum
 from django.utils import timezone
@@ -9,12 +9,19 @@ from django.utils import timezone
 from caixa.models import MovimentacaoCaixa
 from compras.models import ItemCompra
 
+# Desconto (%) concedido nas vendas a clientes cadastrados. O cadastro é opcional:
+# a venda ao consumidor final, sem cliente, é feita pelo preço cheio.
+DESCONTO_CLIENTE_CADASTRADO = Decimal("5.00")
+CENTAVO = Decimal("0.01")
+
 
 class Venda(models.Model):
-    """Saída de produtos do estoque para um cliente.
+    """Venda no balcão da farmácia ao consumidor final.
 
-    `status` é False ao criar, True ao confirmar e False se cancelada. Como o
-    registro é atômico, uma venda gravada com False está sempre cancelada.
+    O cliente é opcional; quando informado, a venda recebe o desconto de
+    cliente cadastrado. `status` é False ao criar, True ao confirmar e False se
+    cancelada. Como o registro é atômico, uma venda gravada com False está
+    sempre cancelada.
     """
 
     cliente = models.ForeignKey(
@@ -22,6 +29,8 @@ class Venda(models.Model):
         verbose_name="cliente",
         on_delete=models.PROTECT,
         related_name="vendas",
+        null=True,
+        blank=True,
     )
     # O módulo de usuários não usa AUTH_USER_MODEL: o usuário do sistema é Usuario.
     usuario = models.ForeignKey(
@@ -32,6 +41,18 @@ class Venda(models.Model):
     )
     data = models.DateField("data", default=timezone.localdate)
     status = models.BooleanField("confirmada", default=False)
+    # Percentual vigente no registro, gravado para preservar o histórico caso a
+    # política de desconto mude. O valor do desconto e o total são calculados.
+    percentual_desconto = models.DecimalField(
+        "desconto (%)",
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[
+            MinValueValidator(Decimal("0"), "O desconto não pode ser negativo."),
+            MaxValueValidator(Decimal("100"), "O desconto não pode passar de 100%."),
+        ],
+    )
 
     class Meta:
         ordering = ["-data", "-pk"]
@@ -40,6 +61,10 @@ class Venda(models.Model):
 
     def __str__(self):
         return f"Venda #{self.pk}"
+
+    @property
+    def nome_cliente(self):
+        return self.cliente.nome if self.cliente_id else "Consumidor final"
 
     def clean(self):
         super().clean()
@@ -55,7 +80,12 @@ class Venda(models.Model):
         if not itens:
             raise ValidationError("Informe ao menos um item na venda.")  # RN03
         with transaction.atomic():
-            venda = cls(usuario=usuario, cliente=cliente, data=data or timezone.localdate())
+            venda = cls(
+                usuario=usuario,
+                cliente=cliente,
+                data=data or timezone.localdate(),
+                percentual_desconto=DESCONTO_CLIENTE_CADASTRADO if cliente else Decimal("0.00"),
+            )
             venda.full_clean()
             venda.save()
             venda._pendente = True
@@ -98,7 +128,7 @@ class Venda(models.Model):
                 self,
                 valor=self.calcularTotal(),
                 custo=self._custo_dos_itens(itens),
-                descricao=f"{self} · {self.cliente}",
+                descricao=f"{self} · {self.nome_cliente}",
             )
         self._pendente = False
 
@@ -111,9 +141,16 @@ class Venda(models.Model):
             self.status = False
             self.save(update_fields=["status"])
 
+    def calcularSubtotal(self):
+        """Soma dos itens pelo preço cheio, antes do desconto."""
+        return sum((item.subtotal for item in self.itens.all()), Decimal("0.00"))
+
+    def calcularDesconto(self):
+        return (self.calcularSubtotal() * self.percentual_desconto / 100).quantize(CENTAVO, rounding=ROUND_HALF_UP)
+
     def calcularTotal(self):
         # RN09: o total é sempre calculado, nunca digitado nem gravado.
-        return sum((item.subtotal for item in self.itens.all()), Decimal("0.00"))
+        return self.calcularSubtotal() - self.calcularDesconto()
 
     @staticmethod
     def _custo_dos_itens(itens):

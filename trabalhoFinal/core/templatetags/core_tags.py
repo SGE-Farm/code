@@ -40,6 +40,15 @@ SECOES = {
 
 
 @register.simple_tag(takes_context=True)
+def url_retorno(context):
+    """Tela de origem do cadastro rápido (?next=), validada; vazio se não houver."""
+    from core.cadastro_rapido import url_retorno as _url_retorno
+
+    request = context.get("request")
+    return _url_retorno(request) if request else ""
+
+
+@register.simple_tag(takes_context=True)
 def secao_atual(context):
     """Seção da página atual para o breadcrumb: rótulo e link (None na própria listagem)."""
     from django.urls import reverse

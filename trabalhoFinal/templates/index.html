@@ -70,17 +70,17 @@
   <div class="col-xl-8">
     <div class="card mb-0 h-100">
       <div class="card-header mb-2">
-        <h2 class="card-title">Vendas e compras confirmadas</h2>
+        <h2 class="card-title">{% if pode_comprar %}Vendas e compras confirmadas{% else %}Vendas confirmadas{% endif %}</h2>
         <div class="d-flex gap-3 align-items-center">
           <div class="chart-legend-item"><span class="legend-dot bg-forest-medium"></span><span class="chart-legend-label">Vendas</span></div>
-          <div class="chart-legend-item"><span class="legend-dot bg-lime-accent"></span><span class="chart-legend-label">Compras</span></div>
+          {% if pode_comprar %}<div class="chart-legend-item"><span class="legend-dot bg-lime-accent"></span><span class="chart-legend-label">Compras</span></div>{% endif %}
         </div>
       </div>
       <p class="text-muted-green small mb-2">Valores dos últimos {{ grafico.rotulos|length }} meses.</p>
       {% if grafico.vazio %}
-      <div class="estado-vazio"><i class="bi bi-bar-chart empty-state-icon"></i><p>Nenhuma compra ou venda confirmada no período.</p></div>
+      <div class="estado-vazio"><i class="bi bi-bar-chart empty-state-icon"></i><p>{% if pode_comprar %}Nenhuma compra ou venda confirmada no período.{% else %}Nenhuma venda confirmada no período.{% endif %}</p></div>
       {% else %}
-      <div id="grafico-movimentacoes" role="img" aria-label="Gráfico de vendas e compras por mês"></div>
+      <div id="grafico-movimentacoes" role="img" aria-label="{% if pode_comprar %}Gráfico de vendas e compras por mês{% else %}Gráfico de vendas por mês{% endif %}"></div>
       {{ grafico|json_script:"grafico-dados" }}
       {% endif %}
     </div>
@@ -115,7 +115,7 @@
         <h2 class="card-title">Últimas movimentações</h2>
         <div class="d-flex gap-3">
           <a href="{% url 'vendas:listar' %}" class="small fw-bold">Vendas</a>
-          <a href="{% url 'compras:listar' %}" class="small fw-bold">Compras</a>
+          {% if pode_comprar %}<a href="{% url 'compras:listar' %}" class="small fw-bold">Compras</a>{% endif %}
         </div>
       </div>
       <div class="transaction-list">
@@ -131,7 +131,7 @@
           <div class="transaction-amount {% if not mov.obj.status %}text-muted-green text-decoration-line-through{% elif mov.tipo == 'venda' %}text-success{% else %}text-main{% endif %}">{% if mov.tipo == 'venda' %}+{% else %}−{% endif %} {{ mov.total|moeda }}</div>
         </a>
         {% empty %}
-        <div class="estado-vazio"><i class="bi bi-arrow-left-right empty-state-icon"></i><p>Nenhuma compra ou venda registrada.</p></div>
+        <div class="estado-vazio"><i class="bi bi-arrow-left-right empty-state-icon"></i><p>{% if pode_comprar %}Nenhuma compra ou venda registrada.{% else %}Nenhuma venda registrada.{% endif %}</p></div>
         {% endfor %}
       </div>
     </div>
