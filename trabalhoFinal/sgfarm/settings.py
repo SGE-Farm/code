@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'clientes.apps.ClientesConfig',
     'compras.apps.ComprasConfig',
     'vendas.apps.VendasConfig',
+    'caixa.apps.CaixaConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

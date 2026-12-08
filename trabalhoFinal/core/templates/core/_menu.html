@@ -67,6 +67,13 @@ Itens de menu dos módulos. Links de módulos ainda sem telas ficam ocultos
       </a>
     </li>
     {% endif %}
+    {% if permissoes.CONSULTAR_CAIXA %}
+    <li class="sidebar-menu-item">
+      <a href="{% url 'caixa:listar' %}" class="sidebar-menu-link{% if ns == 'caixa' %} active{% endif %}" title="Caixa">
+        <i class="bi bi-cash-coin"></i><span>Caixa</span>
+      </a>
+    </li>
+    {% endif %}
   </ul>
 </div>
 {% endwith %}

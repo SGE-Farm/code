@@ -20,6 +20,7 @@ O diagrama de classes está em [docs/diagrama-classes.png](docs/diagrama-classes
 | Categorias | `/categorias/` | Pesquisa por nome |
 | Fornecedores | `/fornecedores/` | Pesquisa por nome ou CNPJ/CPF |
 | Estoque | `/estoque/` | Quantidade atual e mínima, com destaque dos produtos que precisam de reposição |
+| Caixa | `/caixa/` | Gastos com fornecedores, faturamento, lucro bruto e saldo, somente para o administrador |
 
 Registros não são apagados quando têm vínculos: inative-os. Inativar, reativar e excluir são permitidos somente ao administrador. Depois do cadastro, a quantidade em estoque de um produto só muda por compras e vendas.
 
@@ -73,6 +74,27 @@ docker compose exec web uv run --no-sync python manage.py criar_usuarios_teste
 ```
 
 Para rodar localmente, entre em `trabalhoFinal` e use `uv run --locked --env-file ../.env python manage.py criar_usuarios_teste`. O comando é idempotente: pode ser executado novamente sem duplicar usuários. A tentativa de login do funcionário inativo deve retornar a mensagem genérica **“Credenciais inválidas.”**
+
+## Integração do caixa com compras e vendas
+
+O caixa não recebe lançamentos manuais: cada compra e cada venda registradas no sistema devem gerar um lançamento em `caixa.models.MovimentacaoCaixa`, na mesma transação da operação. Os lançamentos não podem ser alterados nem excluídos.
+
+```python
+from django.db import transaction
+from caixa.models import MovimentacaoCaixa
+
+with transaction.atomic():
+    # ... salva a compra e chama produto.adicionarEstoque(...) para cada item
+    MovimentacaoCaixa.registrar_compra(compra, valor=total_pago)
+
+with transaction.atomic():
+    # ... salva a venda e chama produto.removerEstoque(...) para cada item
+    MovimentacaoCaixa.registrar_venda(venda, valor=total_vendido, custo=custo_dos_itens_vendidos)
+```
+
+- `valor` é o total da operação e precisa ser maior que zero.
+- `custo` é o custo de aquisição dos produtos efetivamente vendidos. O lucro bruto é calculado como faturamento menos esse custo, e não como faturamento menos o total gasto em compras.
+- Cada compra ou venda só pode ser lançada uma vez.
 
 ## Ambiente virtual com pip (sem Docker para o Django)
 
