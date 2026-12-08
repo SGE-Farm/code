@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from core.acoes import confirmar_acao
+from core.cadastro_rapido import redirecionar_apos_cadastro
 from core.decorators import exige_permissao
 from core.listagem import SITUACOES, filtrar_situacao, paginar, pesquisar
 from usuarios.permissions import Permissao
@@ -37,7 +38,8 @@ def _salvar(request, form, mensagem):
         form.add_error(None, erro.messages)
         return None
     messages.success(request, mensagem.format(categoria))
-    return redirect("categorias:detalhar", pk=categoria.pk)
+    # No cadastro rápido (?next=), volta para a tela de origem com o registro criado.
+    return redirecionar_apos_cadastro(request, categoria, "categorias:detalhar")
 
 
 @require_http_methods(["GET", "POST"])

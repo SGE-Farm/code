@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from core.cadastro_rapido import atalhos_cadastro
 from core.decorators import exige_permissao
 from core.listagem import paginar
 from usuarios.permissions import Permissao
@@ -13,7 +14,7 @@ from .models import Compra
 
 
 @require_http_methods(["GET"])
-@exige_permissao(Permissao.CONSULTAR)
+@exige_permissao(Permissao.REGISTRAR_COMPRA)
 def listar(request):
     filtro = FiltroCompraForm(request.GET or None)
     compras = filtro.filtrar(
@@ -48,11 +49,19 @@ def registrar(request):
                 messages.success(request, f"{compra} registrada com sucesso. O estoque foi atualizado.")
                 return redirect("compras:detalhar", pk=compra.pk)
         messages.error(request, "Não foi possível registrar a compra. Verifique os campos.")
-    return render(request, "compras/form.html", {"form": form, "formset": formset})
+    return render(
+        request,
+        "compras/form.html",
+        {
+            "form": form,
+            "formset": formset,
+            "atalhos_cadastro": atalhos_cadastro(request, "fornecedor", "produto"),
+        },
+    )
 
 
 @require_http_methods(["GET"])
-@exige_permissao(Permissao.CONSULTAR)
+@exige_permissao(Permissao.REGISTRAR_COMPRA)
 def detalhar(request, pk):
     compra = get_object_or_404(
         Compra.objects.select_related("fornecedor", "usuario").prefetch_related("itens__produto"),

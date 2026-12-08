@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block titulo %}{% endblock %} | Farmácia SGE</title>
-    <link rel="icon" type="image/png" href="{% static 'assets/images/favicon.ico' %}" />
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/images/favicon.ico' %}" />
+    <link rel="apple-touch-icon" href="{% static 'assets/images/apple-touch-icon.png' %}" />
     <link rel="stylesheet" href="{% static 'assets/libs/bootstrap/css/bootstrap.min.css' %}" />
     <link rel="stylesheet" href="{% static 'assets/libs/bootstrap-icons/bootstrap-icons.css' %}" />
     {% block estilos %}{% endblock %}
@@ -13,8 +14,8 @@
   </head>
   <body>
     <div class="sidebar-wrapper" id="sidebar">
-      <a href="{% url 'dashboard' %}" class="sidebar-brand">
-        <i class="bi bi-asterisk"></i>
+      <a href="{% url 'dashboard' %}" class="sidebar-brand" aria-label="Farmácia SGE: ir para o dashboard">
+        <span class="sidebar-brand-logo"><img src="{% static 'assets/images/logo-simbolo.png' %}" alt="" width="28" height="28" /></span>
         <span>Farmácia SGE</span>
       </a>
       <div class="flex-grow-1 overflow-y-auto">
@@ -101,5 +102,9 @@
     <script src="{% static 'assets/libs/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'assets/js/dashboard.js' %}"></script>
     {% block scripts %}{% endblock %}
+    {% if atalhos_cadastro %}
+    {{ atalhos_cadastro|json_script:"atalhos-cadastro" }}
+    <script src="{% static 'core/js/cadastro_rapido.js' %}"></script>
+    {% endif %}
   </body>
 </html>

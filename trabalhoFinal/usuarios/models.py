@@ -79,14 +79,18 @@ class Usuario(Pessoa):
 
 
 class Funcionario(Usuario):
-    def registrarCompra(self):
-        if not self.status or not self.possuiPermissao(Permissao.REGISTRAR_COMPRA):
-            raise PermissionDenied
-        # TODO: a implementação depende do módulo de compras.
-        raise NotImplementedError
+    """Atendente de balcão: realiza vendas e cadastros, sem acesso a compras."""
 
 
 class Admin(Usuario):
+    def registrarCompra(self, fornecedor, data, itens):
+        """Compra junto ao fornecedor: operação exclusiva do administrador."""
+        if not self.status or not self.possuiPermissao(Permissao.REGISTRAR_COMPRA):
+            raise PermissionDenied
+        from compras.models import Compra
+
+        return Compra.registrarCompra(self, fornecedor, data, itens)
+
     def ajustarEstoque(self):
         if not self.status or not self.possuiPermissao(Permissao.AJUSTAR_ESTOQUE):
             raise PermissionDenied

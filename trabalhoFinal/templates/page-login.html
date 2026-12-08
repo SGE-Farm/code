@@ -12,7 +12,8 @@
     <meta name="author" content="Farmácia SGE">
     
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{% static 'assets/images/favicon.ico' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/images/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'assets/images/apple-touch-icon.png' %}">
     
     <!-- Local Third-Party Libraries (100% Offline Compatible) -->
     <link rel="stylesheet" href="{% static 'assets/libs/bootstrap/css/bootstrap.min.css' %}">
@@ -20,6 +21,7 @@
     
     <!-- Main Design System & Custom Stylesheet -->
     <link rel="stylesheet" href="{% static 'assets/css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/sgfarm.css' %}">
 </head>
 <body>
 
@@ -36,8 +38,7 @@
             
             <!-- Brand Identity -->
             <a href="{% url 'usuarios_login' %}" class="login-brand text-decoration-none">
-                <i class="bi bi-asterisk"></i>
-                <span>Farmácia SGE</span>
+                <img src="{% static 'assets/images/logo-farmacia-sge.png' %}" alt="Farmácia SGE" class="login-brand-logo" width="240" height="96" />
             </a>
             
             <p class="login-subtitle">Entre para acessar o sistema.</p>

@@ -58,19 +58,36 @@ class CompraTelasTests(TestCase):
             self.assertEqual(resposta.status_code, 302, url)
             self.assertTrue(resposta["Location"].startswith(reverse("usuarios_login")))
 
-    def test_funcionario_registra_e_consulta_mas_nao_cancela(self):
+    def test_funcionario_nao_acessa_compras(self):
         compra = self.compra()
         logar(self.client, self.funcionario)
+        for url in (
+            reverse("compras:listar"),
+            self.url,
+            reverse("compras:detalhar", args=[compra.pk]),
+            reverse("compras:cancelar", args=[compra.pk]),
+        ):
+            self.assertEqual(self.client.get(url).status_code, 403, url)
+        linhas = [{"produto": self.dipirona.pk, "quantidade": "10", "valor_unitario": "2.50"}]
+        self.assertEqual(self.post(linhas).status_code, 403)
+        self.assertEqual(Compra.objects.count(), 1)
+        self.assertTrue(Compra.objects.get(pk=compra.pk).status)
+        # Nenhum link para compras no menu, nas ações rápidas, no dashboard ou no fornecedor.
+        for pagina in (reverse("dashboard"), reverse("fornecedores:detalhar", args=[self.fornecedor.pk])):
+            resposta = self.client.get(pagina)
+            self.assertNotContains(resposta, "/compras/")
+            self.assertNotContains(resposta, "Nova compra")
+
+    def test_admin_registra_e_consulta(self):
+        compra = self.compra()
+        logar(self.client, self.admin)
         self.assertEqual(self.client.get(reverse("compras:listar")).status_code, 200)
         self.assertEqual(self.client.get(self.url).status_code, 200)
         self.assertEqual(self.client.get(reverse("compras:detalhar", args=[compra.pk])).status_code, 200)
-        url = reverse("compras:cancelar", args=[compra.pk])
-        self.assertEqual(self.client.get(url).status_code, 403)
-        self.assertEqual(self.client.post(url).status_code, 403)
-        self.assertTrue(Compra.objects.get(pk=compra.pk).status)
+        self.assertContains(self.client.get(reverse("dashboard")), reverse("compras:listar"))
 
     def test_registrar_dois_produtos_atualiza_estoques(self):
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.post(
             [
                 {"produto": self.dipirona.pk, "quantidade": "10", "valor_unitario": "2.50"},
@@ -81,7 +98,7 @@ class CompraTelasTests(TestCase):
         )
         compra = Compra.objects.get()
         self.assertRedirects(resposta, reverse("compras:detalhar", args=[compra.pk]))
-        self.assertEqual(compra.usuario.pk, self.funcionario.pk)
+        self.assertEqual(compra.usuario.pk, self.admin.pk)
         self.assertEqual(compra.itens.count(), 2)
         self.dipirona.refresh_from_db()
         self.paracetamol.refresh_from_db()
@@ -92,7 +109,7 @@ class CompraTelasTests(TestCase):
         self.assertContains(detalhe, self.fornecedor.nome)
 
     def test_erro_em_uma_linha_mantem_dados_digitados(self):
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.post(
             [
                 {"produto": self.dipirona.pk, "quantidade": "17", "valor_unitario": "3.33"},
@@ -109,7 +126,7 @@ class CompraTelasTests(TestCase):
         self.assertEqual(self.dipirona.quantidade_estoque, 0)
 
     def test_sem_itens_ou_produto_repetido_e_recusado(self):
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.post([{"produto": "", "quantidade": "", "valor_unitario": ""}])
         self.assertContains(resposta, "Informe ao menos um item.")
         linha = {"produto": self.dipirona.pk, "quantidade": "1", "valor_unitario": "1"}
@@ -122,7 +139,7 @@ class CompraTelasTests(TestCase):
         inativo = self.fornecedor.__class__.objects.create(
             nome="Fornecedor Inativo", cnpj_cpf="52998224725", telefone="1", endereco="x", status=False
         )
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.client.get(self.url)
         self.assertNotContains(resposta, "Fornecedor Inativo")
         self.assertNotContains(resposta, "Paracetamol")
@@ -169,7 +186,7 @@ class CompraTelasTests(TestCase):
 
     def test_detalhe_do_fornecedor_lista_compras(self):
         compra = self.compra()
-        logar(self.client, self.funcionario)
+        logar(self.client, self.admin)
         resposta = self.client.get(reverse("fornecedores:detalhar", args=[self.fornecedor.pk]))
         self.assertContains(resposta, reverse("compras:detalhar", args=[compra.pk]))
         self.assertContains(resposta, "R$ 25,00")

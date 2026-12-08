@@ -4,13 +4,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from core.cadastro_rapido import atalhos_cadastro
 from core.decorators import exige_permissao
 from core.listagem import paginar
 from produtos.models import Produto
 from usuarios.permissions import Permissao
 
 from .forms import FiltroVendaForm, ItemVendaFormSet, VendaForm
-from .models import Venda
+from .models import DESCONTO_CLIENTE_CADASTRADO, Venda
 
 
 @require_http_methods(["GET"])
@@ -60,7 +61,13 @@ def registrar(request):
     return render(
         request,
         "vendas/form.html",
-        {"form": form, "formset": formset, "produtos_dados": _dados_produtos()},
+        {
+            "form": form,
+            "formset": formset,
+            "produtos_dados": _dados_produtos(),
+            "percentual_desconto": DESCONTO_CLIENTE_CADASTRADO,
+            "atalhos_cadastro": atalhos_cadastro(request, "cliente", "produto"),
+        },
     )
 
 
@@ -96,7 +103,7 @@ def cancelar(request, pk):
         {
             "titulo": f"Cancelar {venda}",
             "mensagem": (
-                f"Deseja cancelar a {venda} para {venda.cliente}? As quantidades vendidas "
+                f"Deseja cancelar a {venda} para {venda.nome_cliente}? As quantidades vendidas "
                 "voltarão ao estoque. Esta operação não pode ser desfeita."
             ),
             "botao": "Cancelar venda",

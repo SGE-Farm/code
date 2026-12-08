@@ -1,4 +1,4 @@
-// Gráfico do dashboard: vendas x compras confirmadas por mês.
+// Gráfico do dashboard: vendas (e compras, para o Admin) confirmadas por mês.
 // Os dados vêm do backend (#grafico-dados); o estilo segue o gráfico do template.
 document.addEventListener("DOMContentLoaded", function () {
   const elemento = document.getElementById("grafico-movimentacoes");
@@ -9,10 +9,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const moeda = (valor) => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
   new ApexCharts(elemento, {
-    series: [
-      { name: "Vendas", data: dados.vendas },
-      { name: "Compras", data: dados.compras },
-    ],
+    // Sem permissão de compras, o backend não envia a série "compras".
+    series: [{ name: "Vendas", data: dados.vendas }].concat(
+      dados.compras ? [{ name: "Compras", data: dados.compras }] : []
+    ),
     chart: {
       type: "bar",
       height: 260,

@@ -24,9 +24,11 @@
     <li class="sidebar-menu-item">
       <a href="{% url 'estoque:listar' %}" class="sidebar-menu-link{% if ns == 'estoque' %} active{% endif %}" title="Estoque"><i class="bi bi-box-seam"></i><span>Estoque</span></a>
     </li>
+    {% if permissoes.REGISTRAR_COMPRA %}
     <li class="sidebar-menu-item">
       <a href="{% url 'compras:listar' %}" class="sidebar-menu-link{% if ns == 'compras' %} active{% endif %}" title="Compras"><i class="bi bi-cart-plus"></i><span>Compras</span></a>
     </li>
+    {% endif %}
     <li class="sidebar-menu-item">
       <a href="{% url 'vendas:listar' %}" class="sidebar-menu-link{% if ns == 'vendas' %} active{% endif %}" title="Vendas"><i class="bi bi-receipt"></i><span>Vendas</span></a>
     </li>
