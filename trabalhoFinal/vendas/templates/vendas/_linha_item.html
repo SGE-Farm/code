@@ -1,0 +1,14 @@
+<tr class="linha-item"{% if item.DELETE.value %} hidden{% endif %}>
+  <td>
+    {% for erro in item.non_field_errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+    {% include "compras/_campo_item.html" with campo=item.produto %}
+  </td>
+  <td class="text-end text-nowrap js-preco">—</td>
+  <td class="text-end js-saldo">—</td>
+  <td>{% include "compras/_campo_item.html" with campo=item.quantidade %}</td>
+  <td class="text-end text-nowrap js-subtotal">—</td>
+  <td class="text-end">
+    <span class="d-none">{{ item.DELETE }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger js-remover" title="Remover item"><i class="bi bi-trash"></i></button>
+  </td>
+</tr>

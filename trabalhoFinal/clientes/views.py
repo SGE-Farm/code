@@ -64,7 +64,8 @@ def cadastrar(request):
 @exige_permissao(Permissao.CONSULTAR)
 def detalhar(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
-    return render(request, "clientes/detalhar.html", {"cliente": cliente})
+    vendas = cliente.vendas.select_related("usuario").prefetch_related("itens")
+    return render(request, "clientes/detalhar.html", {"cliente": cliente, "vendas": vendas})
 
 
 @require_http_methods(["GET", "POST"])
