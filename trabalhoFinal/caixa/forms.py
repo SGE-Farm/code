@@ -6,8 +6,9 @@ from .models import MovimentacaoCaixa
 class FiltroCaixaForm(forms.Form):
     TIPOS = (
         ("", "Todas"),
-        ("entradas", "Entradas (vendas)"),
-        ("saidas", "Saídas (compras)"),
+        ("entradas", "Entradas"),
+        ("saidas", "Saídas"),
+        ("cancelamentos", "Cancelamentos"),
     )
 
     data_inicio = forms.DateField(
@@ -45,7 +46,9 @@ class FiltroCaixaForm(forms.Form):
     def filtrar_tipo(self, queryset):
         tipo = self.cleaned_data.get("tipo") if self.is_valid() else ""
         if tipo == "entradas":
-            return queryset.filter(origem=MovimentacaoCaixa.Origem.VENDA)
+            return queryset.filter(origem__in=MovimentacaoCaixa.ENTRADAS)
         if tipo == "saidas":
-            return queryset.filter(origem=MovimentacaoCaixa.Origem.COMPRA)
+            return queryset.filter(origem__in=MovimentacaoCaixa.SAIDAS)
+        if tipo == "cancelamentos":
+            return queryset.filter(origem__in=MovimentacaoCaixa.ESTORNOS.values())
         return queryset

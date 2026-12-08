@@ -1,5 +1,4 @@
 from django import forms
-from django.contrib.auth.hashers import make_password
 
 from core.forms import FormBase
 from core.validators import normalizar_documento
@@ -80,7 +79,7 @@ class UsuarioForm(FormBase):
     def save(self, commit=True):
         usuario = super().save(commit=False)
         if self.cleaned_data.get("senha"):
-            usuario.senha = make_password(self.cleaned_data["senha"])
+            usuario.senha = self.cleaned_data["senha"]  # save() grava o hash no auth.User
         if commit:
             usuario.save()
         return usuario

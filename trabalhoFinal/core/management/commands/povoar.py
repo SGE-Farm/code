@@ -526,7 +526,8 @@ class Command(BaseCommand):
 
         canceladas = 0
         for venda in self.rng.sample(vendas, k=len(vendas) // 40):
-            venda.cancelar()
+            venda.cancelar()  # devolve o estoque e estorna o caixa
+            self._lancar_no_caixa_em(MovimentacaoCaixa.Origem.ESTORNO_VENDA, venda, venda.data)
             canceladas += 1
         return len(compras), len(vendas), canceladas
 
