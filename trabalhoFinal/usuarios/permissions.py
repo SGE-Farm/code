@@ -15,6 +15,11 @@ class Permissao(StrEnum):
 # conjunto de cada perfil que deve recebê-la.
 # CADASTRAR e CONSULTAR são permissões genéricas; o escopo exato é definido por
 # cada módulo consumidor ao proteger suas próprias operações.
+# O sistema tem um único Admin. Ele não é criado pela interface: vem dos comandos
+# criar_usuarios_teste e povoar, com este e-mail.
+EMAIL_ADMIN = "admin@sgfarm.com"
+SENHA_ADMIN_PADRAO = "admin"
+
 PERMISSOES_ADMIN = frozenset({
     Permissao.GERENCIAR_USUARIOS,
     Permissao.AJUSTAR_ESTOQUE,

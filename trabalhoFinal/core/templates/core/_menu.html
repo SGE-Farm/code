@@ -40,4 +40,14 @@
   </ul>
 </div>
 {% endif %}
+{% if permissoes.GERENCIAR_USUARIOS %}
+<div class="sidebar-menu-section">
+  <div class="sidebar-menu-title">Administração</div>
+  <ul class="sidebar-menu-list">
+    <li class="sidebar-menu-item">
+      <a href="{% url 'usuarios:listar' %}" class="sidebar-menu-link{% if ns == 'usuarios' %} active{% endif %}" title="Usuários"><i class="bi bi-person-badge"></i><span>Usuários</span></a>
+    </li>
+  </ul>
+</div>
+{% endif %}
 {% endwith %}

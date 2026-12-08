@@ -1,0 +1,43 @@
+{% extends "core/base.html" %}
+{% load core_tags %}
+{% block titulo %}Usuários{% endblock %}
+{% block cabecalho %}Usuários{% endblock %}
+{% block subtitulo %}<p class="page-subtitle">Contas de acesso ao sistema. O administrador é único; novos usuários são cadastrados como funcionários.</p>{% endblock %}
+{% block acoes %}
+<a href="{% url 'usuarios:cadastrar' %}" class="btn-custom btn-custom-primary"><i class="bi bi-plus-lg"></i> Novo funcionário</a>
+{% endblock %}
+{% block conteudo %}
+<div class="table-card-custom">
+  <form method="get" class="table-header-control">
+    <div class="table-search-box">
+      <i class="bi bi-search table-search-icon"></i>
+      <input type="search" name="q" value="{{ q }}" class="table-search-input" placeholder="Pesquisar por nome, e-mail ou CPF" aria-label="Pesquisar">
+    </div>
+    <div class="table-filter-group">
+      {% include "core/_filtro_situacao.html" %}
+      <button type="submit" class="btn-table-action"><i class="bi bi-funnel"></i> Filtrar</button>
+      <a href="{% url 'usuarios:listar' %}" class="btn-table-action"><i class="bi bi-x-lg"></i> Limpar</a>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table-custom">
+      <thead><tr><th>Nome</th><th>E-mail</th><th>CPF</th><th>Perfil</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+      <tbody>
+        {% for obj in page_obj %}
+        <tr>
+          <td class="table-product-name"><a href="{% url 'usuarios:detalhar' obj.pk %}">{{ obj.nome }}</a>{% if obj.pk == request.usuario.pk %} <span class="text-muted-green small">(você)</span>{% endif %}</td>
+          <td>{{ obj.email }}</td>
+          <td>{{ obj.cpf|documento }}</td>
+          <td>{% include "usuarios/_perfil.html" with eh_admin=obj.eh_admin %}</td>
+          <td>{% include "core/_status.html" %}</td>
+          <td>{% include "core/_acoes_linha.html" with ns="usuarios" %}</td>
+        </tr>
+        {% empty %}
+        {% include "core/_vazio.html" with colunas=6 icone="person-badge" mensagem="Nenhum usuário encontrado." %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "core/paginacao.html" %}
+</div>
+{% endblock %}
